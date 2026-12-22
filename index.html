@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Constantin Ottner</title>
-<meta name="description" content="Constantin Ottner. BSc Mechanical Engineering &amp; Management, TU Wien. Experience in consulting, automation and process engineering.">
+<meta name="description" content="Constantin Ottner. BSc Mechanical Engineering &amp; Management, Technical University of Vienna. Experience in management consulting, workflow automation and process engineering.">
 <link rel="canonical" href="https://constantinottner.com/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://constantinottner.com/">
 <meta property="og:title" content="Constantin Ottner">
-<meta property="og:description" content="BSc Mechanical Engineering &amp; Management, TU Wien. Four projects: Wind tunnel, LiveSky, Redline, Postflight.">
+<meta property="og:description" content="BSc Mechanical Engineering &amp; Management, Technical University of Vienna. Projects: Wind tunnel, LiveSky, Redline, Postflight.">
 <meta property="og:image" content="https://constantinottner.com/img/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#000000">
@@ -21,8 +21,9 @@
 <div class="page">
   <header>
     <h1>Constantin Ottner</h1>
-    <p class="degree">BSc Mechanical Engineering <span>&amp; Management,</span> <span>TU Wien</span></p>
-    <p class="about">Experience in consulting, automation and process engineering</p>
+    <p class="degree">BSc Mechanical Engineering &amp; Management<br>Technical University of Vienna</p>
+    <h2>Experience</h2>
+    <ul class="experience"><li>Management Consulting</li><li>Workflow Automation</li><li>Process Engineering</li></ul>
   </header>
 
   <div class="stage" aria-hidden="true">
@@ -33,15 +34,21 @@
   </div>
 
   <main>
+    <h2>Projects</h2>
+    <!-- When a project is ready: turn its <button> into <a href="/folder/"> and "In progress" into "Open". -->
     <ul id="projects">
-      <li class="on" data-id="windtunnel"><button aria-expanded="true">Wind tunnel</button><p>Draw a shape and see how air moves around it. <a href="/windtunnel/">Open<span class="sr"> Wind tunnel</span></a></p></li>
-      <li data-id="livesky"><button aria-expanded="false">LiveSky</button><p>Chrome extension. Live air traffic across any website. <a href="https://chromewebstore.google.com/detail/livesky/edmomchieombbnchjailomieklfmlkhm">Open<span class="sr"> LiveSky</span></a></p></li>
-      <li data-id="redline"><button aria-expanded="false">Redline</button><p>Turns plant drawings into 3D and shows what fails next. <a href="/redline/">Open<span class="sr"> Redline</span></a></p></li>
-      <li data-id="postflight"><button aria-expanded="false">Postflight</button><p>Takes an AI agent back to the step before its mistake. <a href="/postflight/">Open<span class="sr"> Postflight</span></a></p></li>
+      <li class="on" data-id="windtunnel"><button><b>Wind tunnel</b> <i>In progress</i><span>Draw a shape and see how air moves around it</span></button></li>
+      <li data-id="livesky"><a href="https://chromewebstore.google.com/detail/livesky/edmomchieombbnchjailomieklfmlkhm"><b>LiveSky</b> <i>Open</i><span>Chrome extension, live air traffic across any website</span></a></li>
+      <li data-id="redline"><a href="/redline/"><b>Redline</b> <i>Open</i><span>Turns plant drawings into 3D and shows what fails next</span></a></li>
+      <li data-id="postflight"><button><b>Postflight</b> <i>In progress</i><span>Takes an AI agent back to the step before its mistake</span></button></li>
     </ul>
   </main>
 
-  <footer><a href="https://www.linkedin.com/in/constantin-ottner">LinkedIn</a><a href="mailto:constantin.ottner@gmail.com">constantin.ottner@gmail.com</a></footer>
+  <footer>
+    <h2>Contact</h2>
+    <a href="mailto:constantin.ottner@gmail.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.500 7 8.500 6.500L20.500 7"/></svg>constantin.ottner@gmail.com</a>
+    <a href="https://www.linkedin.com/in/constantin-ottner"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm1.200 7v8h2.500v-8H6.200ZM7.450 6a1.450 1.450 0 1 0 0 2.900 1.450 1.450 0 0 0 0-2.900ZM10.500 10v8H13v-4.200c0-1.100.6-1.800 1.500-1.800s1.400.7 1.400 1.800V18h2.500v-4.700c0-2.200-1.200-3.500-3-3.500-1.100 0-1.900.5-2.400 1.200V10h-2.500Z"/></svg>LinkedIn</a>
+  </footer>
 </div>
 <script src="/main.js" defer></script>
 </body>

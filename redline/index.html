@@ -11,8 +11,8 @@
 <meta property="og:image" content="https://constantinottner.com/redline/og.jpg">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
-  <script type="module" crossorigin src="./assets/index-Dd_dK9hF.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-DXiXhd4_.css">
+  <script type="module" crossorigin src="./assets/index-Dcri78FR.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-lzc027Dp.css">
 <!-- film/redline.mp4 is not here yet. Remove this line once it is. -->
 <style>[data-film],#film{display:none!important}</style>
 </head>
@@ -63,13 +63,20 @@
 
 <div class="sheet">
 <section id="checks" class="wrap">
-  <div class="head"><h2>Four checks on every drawing</h2><p>Four questions, asked of every part and every line. Try them.</p></div>
-  <div class="checks">
-  <article class="check" id="c-standby"><h3>Is there a way around it?</h3><p>Every part is taken out once. What is left shows how much depends on it.</p><div class="fig"><canvas></canvas><button class="act" id="k1b">Stop P-201</button></div><label class="sw"><input type="checkbox" id="k1"><i></i><span>Add a standby pump</span></label></article>
-  <article class="check" id="c-flow"><h3>Where does it get tight?</h3><p>Raise the load and see which pipe section reaches its limit first.</p><div class="fig"><canvas></canvas></div><label class="rg"><span>Load</span><input type="range" id="k2" min="40" max="150" value="100"><b id="k2v">100%</b></label></article>
-  <article class="check" id="c-age"><h3>What needs attention first?</h3><p>Chance of failing, times what stops with it. Based on typical service lives.</p><div class="fig bars" id="bars"></div><label class="rg"><span>Running for</span><input type="range" id="k3" min="1" max="10" value="1"><b id="k3v">1 year</b></label></article>
-  <article class="check" id="c-relief"><h3>What is missing?</h3><p>A closed vessel needs a relief valve. This drawing shows none.</p><div class="fig"><canvas></canvas></div><label class="sw"><input type="checkbox" id="k4"><i></i><span>Add a relief valve</span></label></article>
-  </div>
+  <div class="head"><h2>Four checks on every drawing</h2><p>All four run on the plant you pick. The figures come from its own machines and lines.</p></div>
+  <div class="ckp" id="ckp" role="group" aria-label="Plant to check"></div>
+  <article class="check" id="c-standby"><div class="fig"><canvas role="img" aria-label="Piping drawing with one part taken out at a time"></canvas></div><div class="txt"><h3>Is there a way around it?</h3><p>Redline takes every machine and every control valve out once and calculates what is left.</p>
+    <ul><li>Machines side by side add up</li><li>Machines in a row limit each other</li><li>A loss moves on to everything that depends on it</li></ul>
+    <div class="big"><span></span><b></b><i><u></u></i></div><dl class="spec"></dl><div class="ctl"><label class="sw"><input type="checkbox" id="k1"><i></i><span></span></label><button class="act" id="k1b">Pause</button></div></div></article>
+  <article class="check" id="c-flow"><div class="fig"><canvas role="img" aria-label="Section through the tightest line and the load of all lines"></canvas></div><div class="txt"><h3>Where does it get tight?</h3><p>Every pipe has a size, and every size has a limit. Raise the load and see which line gets there first.</p>
+    <ul><li>Speed is flow divided by area: <var>v = Q / A</var></li><li>Usual limits: 3 m/s for liquids, 25 m/s for gas</li><li>Double the flow means four times the friction</li></ul>
+    <dl class="spec"></dl><ol class="tb"></ol><div class="ctl"><label class="rg"><span>Load</span><input type="range" id="k2" min="40" max="150" value="100"><b id="k2v">100%</b></label></div></div></article>
+  <article class="check" id="c-age"><div class="fig"><canvas role="img" aria-label="Map of failure chance against lost output"></canvas></div><div class="txt"><h3>What needs attention first?</h3><p>A part that fails often is harmless if nothing stops with it. Redline weighs one against the other.</p>
+    <ul><li>Chance of failing: <var>p = 1 − e<sup>−t / T</sup></var></li><li>Risk is that chance times the output lost</li><li>T is a typical service life per machine type, not data from a real plant</li></ul>
+    <dl class="spec"></dl><ol class="tb"></ol><div class="ctl"><label class="rg"><span>Running for</span><input type="range" id="k3" min="1" max="10" value="1"><b id="k3v">1 year</b></label></div></div></article>
+  <article class="check" id="c-relief"><div class="fig"><canvas role="img" aria-label="Vessel, relief valve and pressure over time"></canvas></div><div class="txt"><h3>What is missing?</h3><p>A closed vessel needs a way to let pressure go. Redline goes through every vessel and looks for the valve.</p>
+    <ul><li>The valve has to open before the limit is reached</li><li>It closes again by itself once the pressure has dropped</li><li>Any vessel without one goes on the list</li></ul>
+    <ol class="tb"></ol><dl class="spec"></dl><div class="ctl"><label class="sw"><input type="checkbox" id="k4"><i></i><span>Add a relief valve</span></label></div></div></article>
 </section>
 
 <section id="docs" class="wrap docs">
