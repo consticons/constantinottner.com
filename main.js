@@ -87,3 +87,12 @@ const load = (s) => s.make(s.canvas).then((draw) => { s.draw = draw; play(); }).
   img.dataset.for = s.id; s.canvas.replaceWith(img); pics.splice(pics.indexOf(s.canvas), 1, img);
 });
 scenes.forEach(load);
+
+// The project pages load faster when their files are already here: fetch them quietly once everything else is done.
+addEventListener('load', () => setTimeout(async () => {
+  if (navigator.connection?.saveData) return;
+  for (const page of ['/redline/', '/postflight/']) {
+    const html = await (await fetch(page)).text().catch(() => ''), files = [...html.matchAll(/(?:href|src)="(?:\.\/)?((?:assets\/)?[\w.-]+\.(?:js|css|jpg))"/g)].map((q) => page + q[1]).filter((f) => !/og\.jpg/.test(f));
+    for (const f of new Set(files)) document.head.append(Object.assign(document.createElement('link'), { rel: 'prefetch', href: f, ...(f.endsWith('.js') ? { crossOrigin: 'anonymous' } : {}) }));
+  }
+}, 3500));

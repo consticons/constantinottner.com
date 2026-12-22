@@ -52,6 +52,7 @@ footer svg{width:1.05rem;height:1.05rem;flex:none}
 .stage canvas.held{cursor:grabbing}
 .stage canvas:not([data-for=livesky]){-webkit-mask-image:linear-gradient(to right,transparent 2%,#000 17%,#000 94%,transparent),linear-gradient(transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(to right,transparent 2%,#000 17%,#000 94%,transparent),linear-gradient(transparent,#000 9%,#000 91%,transparent)}
 @media(min-width:821px){
+  .stage canvas[data-for=livesky]{-webkit-mask-image:linear-gradient(to right,transparent 8%,#000 23%,#000 90%,transparent),linear-gradient(transparent,#000 13%,#000 84%,transparent);mask-image:linear-gradient(to right,transparent 8%,#000 23%,#000 90%,transparent),linear-gradient(transparent,#000 13%,#000 84%,transparent)}
   .stage canvas[data-for=windtunnel]{-webkit-mask-image:linear-gradient(to right,transparent 8%,#000 25%,#000 92%,transparent),linear-gradient(transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(to right,transparent 8%,#000 25%,#000 92%,transparent),linear-gradient(transparent,#000 9%,#000 91%,transparent)}
   .stage canvas[data-for=redline]{-webkit-mask-image:linear-gradient(to right,transparent 5%,#000 17%,#000 94%,transparent),linear-gradient(transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(to right,transparent 5%,#000 17%,#000 94%,transparent),linear-gradient(transparent,#000 9%,#000 91%,transparent)}
 }
@@ -63,7 +64,7 @@ footer svg{width:1.05rem;height:1.05rem;flex:none}
   .stage{position:relative;top:0;width:100%;margin-top:1.8rem}
   .stage>*{-webkit-mask-image:none;mask-image:none}
   .stage canvas{top:0;aspect-ratio:16/9}
-  .stage canvas:not([data-for=livesky]){-webkit-mask-image:linear-gradient(to right,#000 86%,transparent),linear-gradient(transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(to right,#000 86%,transparent),linear-gradient(transparent,#000 18%,#000 82%,transparent);-webkit-mask-composite:source-in;mask-composite:intersect}
+  .stage canvas[data-for]{-webkit-mask-image:linear-gradient(to right,#000 86%,transparent),linear-gradient(transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(to right,#000 86%,transparent),linear-gradient(transparent,#000 18%,#000 82%,transparent);-webkit-mask-composite:source-in;mask-composite:intersect}
   main{margin-top:1.8rem;width:100%}
   footer{padding-top:2.4rem}
 }

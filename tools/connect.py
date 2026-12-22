@@ -38,5 +38,10 @@ for name, picture in PREVIEW.items():
     if name == 'redline' and 'has-film' not in html:
         html = html.replace('</head>', '<style>html:not(.has-film) [data-film],html:not(.has-film) #film{display:none!important}</style>\n'
                             "<script>fetch('./film/redline.mp4',{method:'HEAD'}).then(r=>r.ok&&document.documentElement.classList.add('has-film')).catch(()=>{})</script>\n</head>", 1)
+    # Redline: show the page first, then start the 3D plant. Starting it takes seconds, and the screen would stay empty meanwhile
+    if name == 'redline':
+        html = re.sub(r'<script type="module" crossorigin src="(\./assets/[^"]+)"></script>',
+                      r'<link rel="modulepreload" crossorigin href="\1">\n'
+                      r"<script>requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>import('\1'),30)))</script>", html)
     page.write_text(html, encoding='utf-8')
     print('connected', name)
