@@ -56,12 +56,12 @@ function mouseOn(canvas) {
   const r = canvas.getBoundingClientRect(), x = mouse.x - r.left, y = mouse.y - r.top;
   return x > r.width * .06 && x < r.width && y > 0 && y < r.height ? { x, y } : null;
 }
-addEventListener('pointermove', (e) => { mouse = e.target.closest?.('main, header, footer') ? null : { x: e.clientX, y: e.clientY }; if (calm.matches) play(); });
+addEventListener('pointermove', (e) => { hand.at = { x: e.clientX, y: e.clientY }; mouse = e.target.closest?.('main, header, footer') ? null : { x: e.clientX, y: e.clientY }; if (calm.matches) play(); });
 for (const e of ['pointerup', 'pointercancel']) addEventListener(e, (p) => { if (p.pointerType !== 'mouse') mouse = null; });
 document.documentElement.addEventListener('pointerleave', () => { mouse = null; });
 
 // Turning (Redline, Postflight) and zooming (Redline): what the hand did since the last moment.
-const hand = { dx: 0, dy: 0, wheel: 0, down: false }, fingers = new Map();
+const hand = { dx: 0, dy: 0, wheel: 0, down: false, at: null }, fingers = new Map();
 const spread = () => { const [a, b] = [...fingers.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
 for (const grip of document.querySelectorAll('.stage canvas.grip')) {
   const zooms = grip.dataset.for === 'redline';
