@@ -43,5 +43,10 @@ for name, picture in PREVIEW.items():
         html = re.sub(r'<script type="module" crossorigin src="(\./assets/[^"]+)"></script>',
                       r'<link rel="modulepreload" crossorigin href="\1">\n'
                       r"<script>requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>import('\1'),30)))</script>", html)
+        # and the loading screen carries the headline, instead of being an empty white page
+        hero = re.search(r'<div class="hero" data-ch="hero">(.*?)</div>', html, re.S)
+        if hero and 'hero early' not in html:
+            html = html.replace('<span>Drawing the plant</span></div>', '<span style="align-self:end;margin-bottom:24vh">Drawing the plant</span>'
+                                f'<div class="hero early" style="color:var(--ink);font-weight:400" aria-hidden="true">{hero[1].strip()}</div></div>', 1)
     page.write_text(html, encoding='utf-8')
     print('connected', name)
