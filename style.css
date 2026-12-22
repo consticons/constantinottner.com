@@ -48,8 +48,8 @@ footer svg{width:1.05rem;height:1.05rem;flex:none}
 .stage>.on{opacity:.85;transform:none}
 .stage canvas{top:-2rem;height:auto;aspect-ratio:16/10}
 .stage canvas.on{opacity:1}
-.stage canvas[data-for=redline].on{pointer-events:auto;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
-.stage canvas[data-for=redline].held{cursor:grabbing}
+.stage canvas.grip.on{pointer-events:auto;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.stage canvas.held{cursor:grabbing}
 .stage canvas:not([data-for=livesky]){-webkit-mask-image:linear-gradient(to right,transparent 2%,#000 17%,#000 94%,transparent),linear-gradient(transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(to right,transparent 2%,#000 17%,#000 94%,transparent),linear-gradient(transparent,#000 9%,#000 91%,transparent)}
 @media(min-width:821px){
   .stage canvas[data-for=windtunnel]{-webkit-mask-image:linear-gradient(to right,transparent 7%,#000 34%,#000 90%,transparent),linear-gradient(transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(to right,transparent 7%,#000 34%,#000 90%,transparent),linear-gradient(transparent,#000 9%,#000 91%,transparent)}

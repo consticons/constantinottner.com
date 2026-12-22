@@ -1,210 +1,138 @@
-// Postflight: the company from the film, in the dark. Every tile is a file, every plate a department.
-// One wrong step (orange) spreads from department to department. Then it all rewinds to that step,
-// the step is fixed, and the same work builds up again in white. The mouse lifts the tiles.
+// Postflight: a planet of blocks. A white field opens, one stone in it is wrong. It sends a small signal,
+// and then everything around it turns orange. The view goes back to that one stone, it is fixed,
+// and the whole planet turns white at once. Drag turns the planet, blocks stand up under the mouse.
 import { context, program, fit } from './gl.js';
 
 // ---- the knobs ----
-const STORY = [              // when each part starts and ends, in seconds
-  ['good', .3, 2.2],         // the first files are fine
-  ['wrong', 2.7, 3.2],       // one step goes wrong
-  ['spread', 3.7, 9.0],      // the others build on it
-  ['rewind', 10.0, 12.3],    // back to the wrong step
-  ['fix', 12.9, 13.4],       // it turns white
-  ['again', 13.8, 17.0],     // the work runs again
-  ['settle', 18.6, 20.4],    // everything sinks back
-];
-const LENGTH = 21;           // then it starts over
-const HEIGHT = 1.35;         // height of the towers
-const CLOSE = 24;            // how near the camera goes to the wrong step (plate units across the picture)
-const FAR = 50;              // and how far away it is when the whole company is in view
-const MOUSE_SIZE = 1.5;      // how wide the mouse lifts the tiles
-const MOUSE_HEIGHT = 2.3;
+const STORY = {              // when each part starts and ends, in seconds
+  open: [.3, 1.7],           // the white field opens
+  wrong: [1.9, 2.3],         // one stone in it turns orange
+  signal: [2.4, 5.0],        // it sends its small signal
+  spread: [4.2, 7.6],        // everything turns orange
+  back: [7.7, 9.3],          // back to the stone, the rest steps back
+  fix: [9.7, 10.05],         // the stone is fixed
+  white: [10.1, 11.9],       // and everything turns white
+  rest: [15.6, 17.2],        // the planet goes dark
+};
+const LENGTH = 17.6;         // then it starts over
+const BLOCKS = 2900;
+const FIELD = .50;           // size of the first white field (radians)
+const SIGNAL = .30;          // how far the signal reaches (radians)
+const ROUGH = .46;           // how uneven the orange planet is
+const CREST = .62;           // height of the white wave
+const CLOSE = 1.30;          // how near the view goes to the stone
+const MOUSE_SIZE = .13, MOUSE_HEIGHT = .75;
 
-/* ---------- the same company as on the project page ---------- */
-const PX = .42, PZ = .46;
-const FOLDERS = [
-  { name: 'Sales', x: 0, z: 0, cols: 30, n: 900, step: 3, count: 800, from: null },
-  { name: 'Legal', x: 15.4, z: 2.4, cols: 20, n: 460, step: 4, count: 402, from: [0, .4] },
-  { name: 'Finance', x: .6, z: 19.2, cols: 28, n: 860, step: 5, count: 774, from: [.5, 0] },
-  { name: 'Customers', x: 15.2, z: 19.2, cols: 21, n: 420, step: 6, count: 328, from: [0, .4] },
-  { name: 'Operations', x: 26.8, z: 4.6, cols: 20, n: 360 },
-  { name: 'People', x: 27.2, z: 19.2, cols: 18, n: 270 },
-  { name: 'Product', x: 15.4, z: 33.4, cols: 22, n: 330 },
-];
-const EDGE = 2.9;
-const random = (a) => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const STONE = [-.10, .25, .96], R = 3.9, STEP = Math.PI * (3 - Math.sqrt(5));
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ease = (v) => { v = clamp(v); return v * v * (3 - 2 * v); }, mix = (a, b, v) => a + (b - a) * v;
+const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
+const noise = (x, y) => { const i = Math.floor(x), j = Math.floor(y), u = ease(x - i), v = ease(y - j); return mix(mix(hash(i, j), hash(i + 1, j), u), mix(hash(i, j + 1), hash(i + 1, j + 1), u), v); };
+const cloud = (x, y) => noise(x, y) * .55 + noise(x * 2.1 + 7, y * 2.1) * .3 + noise(x * 4.3, y * 4.3 + 3) * .15;
 
-// one row per box: x, z, height, how far it grows | when, kind, tint, chance | width, depth, floor
-function boxes() {
-  const r = random(11), rows = [];
-  FOLDERS.forEach((f, fi) => {
-    f.w = f.cols * PX; f.h = Math.ceil(f.n / f.cols) * PZ;
-    const extra = fi ? 0 : 13, bag = Array.from({ length: f.n - extra }, (_, i) => i < (f.count || 0));
-    for (let i = bag.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [bag[i], bag[j]] = [bag[j], bag[i]]; }
-    let k = 0;
-    for (let i = 0; i < f.n; i++) {
-      const c = i % f.cols, w = Math.floor(i / f.cols), x = (c + .5) * PX, z = (w + .5) * PZ;
-      const good = !fi && c >= 5 && c < 9 && w >= 8 && w < 11, bad = !fi && c === 8 && w === 14, made = good || bad ? false : bag.pop();
-      const ex = fi ? (f.from ? f.from[0] * f.w : 0) : 8.5 * PX, ez = fi ? (f.from ? f.from[1] * f.h : 0) : 14.5 * PZ;
-      const d = Math.hypot(x - ex, z - ez) / Math.hypot(Math.max(ex, f.w - ex), Math.max(ez, f.h - ez));
-      rows.push([f.x + x, f.z + z, .12 + r() * .22,
-        good ? 1.9 - Math.hypot(c - 6.4, (w - 9) * 1.1) * .5 + r() * .16 : bad ? 1.7 : made ? (.45 + (1 - d) * 1.2) * (.45 + r() * .75) : 0,
-        good ? .08 + k++ / 12 * .8 : bad ? 1.5 : made ? f.step - 1 + .05 + d * .8 + r() * .1 : 99, good ? 2 : bad ? 3 : made ? 1 : 0, r(), r(), .33, .37, .3]);
-    }
-  });
-  const tiles = rows.length;
-  FOLDERS.forEach((f) => { const w = f.w + .8, h = f.h + .5 + EDGE; rows.push([f.x + f.w / 2, f.z - .4 + h / 2, .3, 0, 99, 4, 0, 0, w, h, 0]); });
-  return { data: new Float32Array(rows.flat()), tiles, all: rows.length, rows };
+function planet() {
+  const l = Math.hypot(...STONE), dirs = Array.from({ length: BLOCKS }, (_, i) => { const y = 1 - 2 * (i + .5) / BLOCKS, r = Math.sqrt(1 - y * y); return [Math.cos(STEP * i) * r, y, Math.sin(STEP * i) * r]; });
+  const near = (p, q) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2], goal = STONE.map((v) => v / l), stone = dirs.reduce((b, p, i) => near(p, goal) > near(dirs[b], goal) ? i : b, 0), centre = dirs[stone];
+  // for every block: how far from the stone, when the orange arrives, and a chance
+  const far = dirs.map((p) => Math.acos(clamp(near(p, centre), -1, 1))), late = dirs.map((p, i) => far[i] * (.7 + .75 * cloud(p[0] * 2.4 + 9, p[1] * 2.4 + p[2] * 1.7 + 5))), last = Math.max(...late);
+  return { dirs, stone, centre, data: new Float32Array(dirs.flatMap((p, i) => [...p, i === stone ? 0 : far[i], late[i] / last, hash(i, 3), i === stone ? 1 : 0])) };
 }
 
-/* ---------- looking down on the company from one corner ---------- */
-const SIN = .56, COS = .83, Q = Math.SQRT1_2;
-const VIEW = `
-uniform vec4 view; // scale x, scale y, shift x, shift y
-vec4 look(vec3 p) {
-  float a = (p.x + p.z) * ${Q}, b = (p.z - p.x) * ${Q};
-  return vec4((vec2(a, p.y * ${COS} - b * ${SIN}) + view.zw) * view.xy, -(b * ${COS} + p.y * ${SIN}) / 90., 1.);
-}
-const vec3 ORANGE = vec3(1., .565, .25), WHITE = vec3(.95, .965, 1.);
-`;
-
-const BOX = [VIEW + `
+const BLOCK = [`
 layout(location = 0) in vec3 corner; layout(location = 1) in vec3 normal;
-layout(location = 2) in vec4 A; layout(location = 3) in vec4 B; layout(location = 4) in vec3 S; layout(location = 5) in float lift;
-uniform vec4 story; // good work, orange front, white front, settling
-flat out vec3 n, hue; flat out float base, on, plate; out float up; out vec2 uv; out vec2 size;
-float grow(float x) { x = clamp(x / .36, 0., 1.) - 1.; return 1. + 2.1 * x * x * x + 1.1 * x * x; }
+layout(location = 2) in vec3 dir; layout(location = 3) in vec4 info; layout(location = 4) in float lift; // info: distance, arrival, chance, stone
+uniform mat4 view; uniform float open, orange, white, quiet, dark, pulse, press; uniform vec2 seed; // seed: stone orange, stone white
+out vec3 n, w; flat out vec3 hue; flat out float on; out float up;
+const vec3 ORANGE = vec3(1., .565, .25), WHITE = vec3(.95, .965, 1.);
+vec3 turn(vec3 v) { vec4 q = normalize(vec4(dir.z, 0., -dir.x, 1.0001 + dir.y)); return v + 2. * cross(q.xyz, cross(q.xyz, v) + q.w * v); }
+float rise(float v) { v = clamp(v, 0., 1.) - 1.; return 1. + 2.3 * v * v * v + 1.3 * v * v; }
 void main() {
-  float kind = B.y, o = 0., w = 0.;
-  if (kind == 1. || kind == 3.) { o = grow(story.y - B.x); w = grow(story.z - B.x); }
-  if (kind == 2.) w = grow(story.x - B.x);
-  float rest = 1. - smoothstep(B.w * .5, B.w * .5 + .5, story.w), g = max(o, w) * rest;
-  float h = A.z + A.w * g * ${HEIGHT.toFixed(2)} + lift * ${MOUSE_HEIGHT.toFixed(2)} * (.6 + .4 * B.w);
-  plate = kind == 4. ? 1. : 0.; if (kind == 4.) h = A.z;
-  gl_Position = look(vec3(A.x + (corner.x - .5) * S.x, S.z + corner.y * h, A.y + (corner.z - .5) * S.y));
-  on = clamp(max(g, lift * 1.15), 0., 1.);
-  hue = mix(WHITE, ORANGE, clamp(o * (1. - clamp(w * 1.4, 0., 1.)) * rest * 1.5, 0., 1.));
-  base = .062 + .075 * B.z * B.z; n = normal; up = corner.y;
-  uv = normal.y > .5 ? corner.xz : normal.z > .5 ? corner.xy : corner.zy; size = normal.y > .5 ? S.xy : normal.z > .5 ? vec2(S.x, h) : vec2(S.y, h);
+  float d = info.x, chance = info.z, stone = info.w, width = .205;
+  float a = rise((open * ${(FIELD + .22).toFixed(2)} - d) / .2) * (1. - smoothstep(${(FIELD - .035).toFixed(3)}, ${(FIELD + .035).toFixed(3)}, d + (chance - .5) * .09));
+  float o = clamp((orange - info.y) / .09, 0., 1.), v = clamp((white - d) / .22, 0., 1.);
+  float crest = exp(-pow((white - d - .16) / .17, 2.)) * step(.001, white);
+  float ripple = exp(-pow((pulse - d) / .055, 2.)) * smoothstep(${SIGNAL.toFixed(2)}, .06, d) * step(.001, pulse);
+  float h = .16 + .08 * chance * (1. - max(a, v)) + .10 * max(a, v) + (1. - v) * o * (.10 + ${ROUGH.toFixed(2)} * chance * chance) + crest * ${CREST.toFixed(2)} * (.75 + .5 * chance) + ripple * .07;
+  vec3 c = mix(vec3(.062 + .07 * chance * chance), WHITE, clamp(a, 0., 1.));
+  c = mix(c, ORANGE * mix(1., .40, quiet), o); c = mix(c, WHITE, v); on = max(max(a, o), v);
+  if (stone > .5) { width = .235; h = .26 + .30 * seed.x * (1. - v) - .30 * press; c = mix(mix(c, ORANGE * 1.06, seed.x), vec3(1.), seed.y); on = max(on, max(seed.x, seed.y)); }
+  float life = 1. - dark; c = mix(vec3(.062 + .07 * chance * chance), c, life); h = mix(.16 + .08 * chance, h, life); on *= life;
+  float touch = lift * (1. - on); c = mix(c, WHITE, touch * .95); h += lift * ${MOUSE_HEIGHT.toFixed(2)}; on = max(on, lift);
+  vec3 p = turn(corner * vec3(width, h, width)); w = dir * ${R.toFixed(1)} + p; n = turn(normal); hue = c; up = corner.y;
+  gl_Position = view * vec4(w, 1.);
 }`, `
-flat in vec3 n, hue; flat in float base, on, plate; in float up; in vec2 uv; in vec2 size;
-out vec4 color;
+in vec3 n, w; flat in vec3 hue; flat in float on; in float up; uniform vec3 eye, key; out vec4 color;
 void main() {
-  float side = n.y > .5 ? 1. : n.z > .5 ? .58 : .32;
-  vec3 dark = vec3(base * (n.y > .5 ? 1. : .55 * side + .1));
-  vec3 lit = hue * side * (n.y > .5 ? 1. : mix(.06, 1., pow(up, 1.3)));
-  vec3 c = mix(dark, lit, on);
-  if (plate > .5) {
-    vec2 e = min(uv, 1. - uv) * size; float edge = 1. - smoothstep(.0, .09, min(e.x, e.y));
-    c = vec3(n.y > .5 ? .03 : .018) + (n.y > .5 ? .2 : .1) * edge;
-  }
-  color = vec4(c, 1.);
+  vec3 m = normalize(n), e = normalize(eye - w), r = normalize(w);
+  float light = max(dot(m, key), 0.), sky = m.y * .5 + .5, body = .80 + .20 * smoothstep(-.5, .8, dot(r, key));
+  float shine = pow(max(dot(m, normalize(key + e)), 0.), 44.) * .10 * on, edge = mix(.22, 1., pow(up, 1.4));
+  color = vec4(hue * (.20 + .16 * sky + .76 * light) * body * mix(1., edge, .35 + .65 * on) * 1.06 + shine, 1.);
 }`];
 
-const SIGN = [VIEW + `
-uniform vec4 where; uniform float row; out vec2 uv;
-void main() { vec2 c = vec2(gl_VertexID % 2, gl_VertexID / 2); uv = vec2(c.x, (c.y + row) / ${FOLDERS.length}.); gl_Position = look(vec3(where.x + c.x * where.z, .32, where.y + c.y * where.w)); }`, `
-uniform sampler2D names; uniform vec3 tone; in vec2 uv; out vec4 color;
-void main() { float a = texture(names, uv).r; color = vec4(tone * a, a); }`];
-
-const ARC = [VIEW + `
-uniform vec3 from, to; uniform vec4 pen; // drawn so far, width, picture width, picture height
-vec4 at(float u) { vec3 p = mix(from, to, u); p.y += sin(u * 3.14159) * (1.5 + .2 * length(to - from)); return look(p); }
+// the signal: fine circles that float over the stone and fade out early
+const RING = [`
+uniform mat4 view; uniform vec3 x, y, z, eye; uniform float size, thick;
 void main() {
-  float u = float(gl_VertexID / 2) / 48. * pen.x, s = float(gl_VertexID % 2) * 2. - 1.;
-  vec4 p = at(u); vec2 d = normalize((at(u + .01).xy - at(u - .01).xy) * pen.zw);
-  gl_Position = vec4(p.xy + vec2(-d.y, d.x) * s * pen.y / pen.zw, -.99, 1.);
-}`, 'uniform vec3 tone; out vec4 color; void main() { color = vec4(tone, 1.); }'];
-
-const PIN = [VIEW + `
-uniform vec3 spot; uniform vec2 much; out vec2 uv; // how big, picture ratio
-void main() { vec2 c = vec2(gl_VertexID % 2, gl_VertexID / 2); uv = vec2((c.x - .5) * 2., c.y * 2.7); vec4 p = look(spot); gl_Position = vec4(p.xy + vec2(uv.x, uv.y) * much.x * view.xy, -.995, 1.); }`, `
-in vec2 uv; out vec4 color;
-void main() {
-  vec2 q = uv - vec2(0., 1.75); float ball = length(q) - .82;
-  float cone = max(abs(uv.x) - uv.y * .36, uv.y - 1.45), d = min(ball, cone), w = fwidth(uv.x) * 1.2;
-  float a = 1. - smoothstep(-w, w, d); if (a < .01) discard;
-  float light = ball < .0 ? .74 + .3 * smoothstep(1.2, 0., length(q - vec2(-.28, .34))) : .62 + .2 * uv.x;
-  color = vec4(vec3(.97, .98, 1.) * light * a, a);
-}`];
+  float a = float(gl_VertexID / 2) / 96. * 6.283185, s = float(gl_VertexID % 2) * 2. - 1., q = size + s * thick;
+  vec3 p = (z * cos(q) + (x * cos(a) + y * sin(a)) * sin(q)) * ${(R + .62).toFixed(2)}; gl_Position = view * vec4(p, 1.);
+}`, 'uniform vec4 tone; out vec4 color; void main() { color = vec4(tone.rgb * tone.a, tone.a); }'];
 
 export async function postflight(canvas) {
-  const gl = context(canvas, { antialias: true, depth: true }), { data, tiles, all, rows } = boxes();
-  const box = program(gl, ...BOX), sign = program(gl, ...SIGN), arc = program(gl, ...ARC), pin = program(gl, ...PIN);
-  gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.clearColor(0, 0, 0, 1); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-
-  // one box with the three sides that can be seen
+  const gl = context(canvas, { antialias: true, depth: true }), { dirs, centre, data } = planet(), block = program(gl, ...BLOCK), ring = program(gl, ...RING);
+  gl.enable(gl.DEPTH_TEST); gl.clearColor(0, 0, 0, 1); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   const quad = (o, a, b, n) => [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]].flatMap(([i, j]) => [...o.map((v, k) => v + a[k] * i + b[k] * j), ...n]);
-  const shape = [...quad([0, 1, 0], [1, 0, 0], [0, 0, 1], [0, 1, 0]), ...quad([0, 0, 1], [1, 0, 0], [0, 1, 0], [0, 0, 1]), ...quad([0, 0, 0], [0, 0, 1], [0, 1, 0], [-1, 0, 0])];
-  const field = gl.createVertexArray(), none = gl.createVertexArray(), lift = new Float32Array(all), lifted = gl.createBuffer();
+  const shape = [...quad([-.5, 1, -.5], [1, 0, 0], [0, 0, 1], [0, 1, 0]), ...[0, 1].flatMap((s) => [...quad([-.5, 0, s - .5], [1, 0, 0], [0, 1, 0], [0, 0, s * 2 - 1]), ...quad([s - .5, 0, -.5], [0, 0, 1], [0, 1, 0], [s * 2 - 1, 0, 0])])];
+  const field = gl.createVertexArray(), none = gl.createVertexArray(), lift = new Float32Array(BLOCKS), lifted = gl.createBuffer();
   const attribute = (l, size, stride, offset, each) => { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, size, gl.FLOAT, false, stride, offset); gl.vertexAttribDivisor(l, each); };
   gl.bindVertexArray(field);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(shape), gl.STATIC_DRAW); attribute(0, 3, 24, 0, 0); attribute(1, 3, 24, 12, 0);
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); attribute(2, 4, 44, 0, 1); attribute(3, 4, 44, 16, 1); attribute(4, 3, 44, 32, 1);
-  gl.bindBuffer(gl.ARRAY_BUFFER, lifted); gl.bufferData(gl.ARRAY_BUFFER, lift, gl.DYNAMIC_DRAW); attribute(5, 1, 4, 0, 1);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); attribute(2, 3, 28, 0, 1); attribute(3, 4, 28, 12, 1);
+  gl.bindBuffer(gl.ARRAY_BUFFER, lifted); gl.bufferData(gl.ARRAY_BUFFER, lift, gl.DYNAMIC_DRAW); attribute(4, 1, 4, 0, 1);
 
-  // the names of the departments, painted on the front of their plates
-  await document.fonts.load('600 40px Inter');
-  const paint = document.createElement('canvas'), LINE = 128; paint.width = 1024; paint.height = LINE * FOLDERS.length;
-  const x = paint.getContext('2d'); x.fillStyle = '#fff'; x.textBaseline = 'middle';
-  FOLDERS.forEach((f, i) => { const s = LINE / 2.5; x.save(); x.scale(1024 / (f.w * s), 1); x.font = '600 88px Inter, Arial, sans-serif'; x.letterSpacing = '-2px'; x.fillText(f.name, 6, LINE * (i + .53), f.w * s - 12); x.restore(); });
-  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, paint); gl.generateMipmap(gl.TEXTURE_2D);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  const rx = [centre[2], 0, -centre[0]].map((v) => v / Math.hypot(centre[0], centre[2])), ry = [centre[1] * rx[2] - centre[2] * rx[1], centre[2] * rx[0] - centre[0] * rx[2], centre[0] * rx[1] - centre[1] * rx[0]];
+  const facing = [Math.atan2(centre[0], centre[2]) * 57.2958, Math.asin(centre[1]) * 57.2958];
+  const hold = { a: 0, b: 0, va: 0, idle: 9, x: 0, y: 0 }; let last = 0, was = Infinity;
 
-  const time = Object.fromEntries(STORY.map(([k, a, b]) => [k, [a, b]]));
-  const ease = (v) => { v = Math.min(1, Math.max(0, v)); return v * v * (3 - 2 * v); }, clamp = (v) => Math.min(1, Math.max(0, v)), mix = (a, b, v) => a + (b - a) * v;
-  const wrong = rows.find((q) => q[5] === 3), first = [6.9 * PX, 9.5 * PZ];
-  const stops = FOLDERS.slice(1, 4).map((f) => ({ step: f.step, at: [f.x + f.w / 2, 2.1, f.z + f.h / 2] }));
-  let last = 0;
+  return (t, since = 0, mouse = null, hand = null) => {
+    const [W, H] = fit(gl), dt = clamp(t - last, 0, .05), wide = canvas.clientWidth > 600, s = since % LENGTH; last = t;
+    if (since < was) Object.assign(hold, { a: 0, b: 0, va: 0, idle: 9 }); was = since;
+    const part = (k) => clamp((s - STORY[k][0]) / (STORY[k][1] - STORY[k][0])), between = (a, b) => ease((s - a) / (b - a));
 
-  return (t, since, mouse) => {
-    const [w, h] = fit(gl), s = since % LENGTH, part = (k) => clamp((s - time[k][0]) / (time[k][1] - time[k][0])), dt = Math.min(.05, Math.max(0, t - last)); last = t;
-    const wide = canvas.clientWidth > 600, between = (a, b) => ease((s - a) / (b - a));
-    // the camera: near the first step, out while it spreads, back in while it rewinds, out again
-    const near = 1 - between(3.6, 7.6) + between(time.rewind[0] + .3, time.rewind[1] + .3) * .8 - between(time.again[0], time.again[1] - .4) * .8 + between(time.settle[0] + .5, LENGTH - .1);
-    const far = wide ? [20.4, -1.2] : [22.8, -.9], spot = [(wrong[0] + wrong[1]) * Q + (wide ? .6 : 0), .9 * COS - (wrong[1] - wrong[0]) * Q * SIN];
-    const units = (wide ? FAR : 47.5) * Math.pow(CLOSE / FAR, near), n = (1 - units / FAR) / (1 - CLOSE / FAR), k = 2 / units;
-    const view = [k, k * w / h, -mix(far[0], spot[0], n), -mix(far[1], spot[1], n)];
+    // the hand turns the planet. Let go, and it swings on, waits, and joins the story again
+    if (hand?.down) { hold.a -= hand.dx * .34; hold.b = clamp(hold.b + hand.dy * .28, -75, 60); hold.va = mix(hold.va, dt ? -hand.dx * .34 / dt : 0, .35); hold.idle = 0; }
+    else { hold.idle += dt; hold.a += hold.va * dt; hold.va *= Math.exp(-dt * 2.6); if (hold.idle > 3) { const e = 1 - Math.exp(-dt * 1.3), home = Math.round(hold.a / 360) * 360; hold.a += (home - hold.a) * e; hold.b -= hold.b * e; } }
+    const soft = 1 - Math.exp(-dt * 3), mx = mouse && !hand?.down ? mouse.x / canvas.clientWidth * 2 - 1 : 0, my = mouse && !hand?.down ? 1 - mouse.y / canvas.clientHeight * 2 : 0; hold.x += (mx - hold.x) * soft; hold.y += (my - hold.y) * soft;
 
-    // the story: how far the orange and the white work have come (steps 1.3 to 6.35)
-    const good = part('good') * 1.3, spread = part('spread'), orange = mix(1.3, 1.95, part('wrong')) + 4.4 * mix(spread, ease(spread), .5) * (1 - ease(part('rewind')));
-    const again = part('again'), white = mix(1.3, 1.95, part('fix')) + 4.4 * mix(again, ease(again), .5), settle = part('settle'), stay = 1 - ease(settle * 1.6);
+    // the view: at the stone, away with the orange, back to the stone, slowly along the white planet
+    const away = between(4.6, 7.6) * (1 - ease(part('back'))), drift = between(STORY.white[0] + .3, STORY.rest[1] - .6) - between(STORY.rest[0] + .6, LENGTH);
+    const near = 1 - between(4.3, 6.4) + ease(part('back')) - between(STORY.white[0], STORY.white[1] - .3) + between(STORY.rest[0] + .3, LENGTH);
+    const az = (facing[0] + 4 + away * 78 + drift * 80 + hold.a - hold.x * 13) / 57.2958, el = clamp(facing[1] - 1 - away * 6 + hold.b + hold.y * 10, -80, 80) / 57.2958;
+    const f = [Math.cos(el) * Math.sin(az), Math.sin(el), Math.cos(el) * Math.cos(az)], r = [Math.cos(az), 0, -Math.sin(az)], u = [f[1] * r[2] - f[2] * r[1], f[2] * r[0] - f[0] * r[2], f[0] * r[1] - f[1] * r[0]];
+    const far = 40, dot = (p, q) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2], tall = wide ? 10.6 : 9.9, sy = 2 * far / tall * mix(1, CLOSE, near), sx = sy * H / W, ox = wide ? .04 : 0, n = 30, z = 50;
+    const A = [...r, 0], B = [...u, 0], C = [...f, -far], view = []; for (let i = 0; i < 4; i++) view.push(A[i] * sx - C[i] * ox, B[i] * sy, -C[i] * (z + n) / (z - n) - (i === 3 ? 2 * z * n / (z - n) : 0), -C[i]);
+    const eye = f.map((v) => v * far), q = az - .85, key = [Math.sin(q) * .60, .66, Math.cos(q) * .66], l = Math.hypot(...key); key.forEach((v, i) => { key[i] = v / l; });
 
-    // the mouse lifts the tiles, and they sink back slowly
-    let mx = 1e3, mz = 1e3;
-    if (mouse) { const a = (mouse.x / canvas.clientWidth * 2 - 1) / view[0] - view[2], v = (1 - mouse.y / canvas.clientHeight * 2) / view[1] - view[3], b = (.9 * COS - v) / SIN; mx = (a - b) * Q; mz = (a + b) * Q; }
-    for (let i = 0; i < tiles; i++) {
-      const dx = data[i * 11] - mx, dz = data[i * 11 + 1] - mz, to = Math.exp(-(dx * dx + dz * dz) / (2 * MOUSE_SIZE * MOUSE_SIZE));
-      lift[i] += (to - lift[i]) * (1 - Math.exp(-dt * (to > lift[i] ? 11 : 2.4)));
+    // blocks stand up under the mouse and sink back slowly
+    const ratio = canvas.clientHeight / canvas.clientWidth, px = mouse ? mouse.x / canvas.clientWidth * 2 - 1 : 0, py = mouse ? 1 - mouse.y / canvas.clientHeight * 2 : 0, fast = 1 - Math.exp(-dt * 11), slow = 1 - Math.exp(-dt * 2.6), size = MOUSE_SIZE * (wide ? 1 : 1.4);
+    for (let i = 0; i < BLOCKS; i++) {
+      let to = 0; if (mouse) { const p = dirs[i]; if (dot(p, f) > .12) { const w = far - dot(p, f) * R, a = dot(p, r) * R * sx / w + ox - px, b = (dot(p, u) * R * sy / w - py) * ratio; to = Math.exp(-(a * a + b * b) / (size * size)); } }
+      lift[i] += (to - lift[i]) * (to > lift[i] ? fast : slow);
     }
 
-    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.disable(gl.BLEND);
-    gl.useProgram(box.p); gl.bindVertexArray(field); gl.bindBuffer(gl.ARRAY_BUFFER, lifted); gl.bufferSubData(gl.ARRAY_BUFFER, 0, lift);
-    gl.uniform4f(box.u('view'), ...view); gl.uniform4f(box.u('story'), good, orange, white, settle);
-    gl.drawArraysInstanced(gl.TRIANGLES, 0, 18, all);
+    const spread = part('spread'), white = part('white'), beat = (since0) => { const v = (s - since0) / 1.5; return v > 0 && v < 1 ? v : 0; };
+    const beats = [0, .55, 1.1].map((v) => beat(STORY.signal[0] + v)).concat([0, .5].map((v) => beat(STORY.back[1] - .75 + v))), first = Math.max(...beats);
+    gl.disable(gl.BLEND); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.useProgram(block.p); gl.bindVertexArray(field); gl.bindBuffer(gl.ARRAY_BUFFER, lifted); gl.bufferSubData(gl.ARRAY_BUFFER, 0, lift);
+    gl.uniformMatrix4fv(block.u('view'), false, view); gl.uniform3f(block.u('eye'), ...eye); gl.uniform3f(block.u('key'), ...key);
+    const set = { open: ease(part('open')) + (part('open') === 1 ? 1 : 0), orange: 1.09 * Math.pow(spread, 1.7), white: 3.6 * Math.pow(white, 1.55), quiet: ease(part('back')) * (1 - .7 * between(STORY.white[0], STORY.white[0] + .6)), dark: ease(part('rest')), pulse: first * SIGNAL * 1.25, press: Math.sin(Math.PI * part('fix')) };
+    for (const k in set) gl.uniform1f(block.u(k), set[k]);
+    gl.uniform2f(block.u('seed'), ease(part('wrong')), ease(part('fix') * 1.6 - .5));
+    gl.drawArraysInstanced(gl.TRIANGLES, 0, 30, BLOCKS);
 
-    gl.bindVertexArray(none); gl.enable(gl.BLEND);
-    gl.useProgram(sign.p); gl.uniform4f(sign.u('view'), ...view);
-    FOLDERS.forEach((f, i) => {
-      const o = f.step ? clamp((orange - f.step + .9) / .5) * stay : 0, v = f.step ? clamp((white - f.step + .9) / .5) * stay : 0, g = .3;
-      gl.uniform4f(sign.u('where'), f.x, f.z + f.h + .22, f.w, 2.5); gl.uniform1f(sign.u('row'), i);
-      gl.uniform3f(sign.u('tone'), mix(mix(g, 1, o), .95, v), mix(mix(g, .565, o), .965, v), mix(mix(g, .25, o), 1, v));
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-    });
-
-    // the agents: one pin each, and a line for what they hand over
-    const move = ease((s - time.good[1]) / .5), high = mix(.7 + 2.2 * ease(part('good')), .75 + 2.25 * ease(part('wrong')), move) + (move - move * move) * 3, home = [mix(first[0], wrong[0], move), high, mix(first[1], wrong[1], move)];
-    const reach = (step) => clamp((Math.max(orange, white) - step + 1.25) / .42) * stay;
-    gl.disable(gl.DEPTH_TEST);
-    gl.useProgram(arc.p); gl.uniform4f(arc.u('view'), ...view); gl.uniform3f(arc.u('from'), wrong[0], 2.9, wrong[1]);
-    const px = Math.max(1, w / 900);
-    gl.uniform3f(arc.u('tone'), .9, .92, .95);
-    stops.forEach(({ step, at }) => { const u = ease(reach(step)); if (u <= 0) return; gl.uniform3f(arc.u('to'), ...at); gl.uniform4f(arc.u('pen'), u, 1.5 * px, w, h); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 98); });
-    gl.useProgram(pin.p); gl.uniform4f(pin.u('view'), ...view);
-    const pop = (v) => { v = clamp(v) - 1; return 1 + 2.4 * v * v * v + 1.4 * v * v; };
-    [[home, pop(s / .4) * stay], ...stops.map(({ step, at }) => [at, pop((reach(step) - .75) * 4)])].forEach(([at, size]) => {
-      if (size <= .01) return; gl.uniform3f(pin.u('spot'), ...at); gl.uniform2f(pin.u('much'), .78 * size, w / h); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-    });
-    gl.enable(gl.DEPTH_TEST);
+    gl.enable(gl.BLEND); gl.useProgram(ring.p); gl.bindVertexArray(none); gl.uniformMatrix4fv(ring.u('view'), false, view); gl.uniform3f(ring.u('x'), ...rx); gl.uniform3f(ring.u('y'), ...ry); gl.uniform3f(ring.u('z'), ...centre);
+    for (const v of beats) {
+      if (!v) continue;
+      gl.uniform1f(ring.u('size'), .045 + (SIGNAL - .045) * (1 - Math.pow(1 - v, 1.8))); gl.uniform1f(ring.u('thick'), .0042 * (1.2 - .5 * v));
+      gl.uniform4f(ring.u('tone'), 1, .53, .2, Math.min(1, v * 7) * Math.pow(1 - v, 1.5) * .95); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 194);
+    }
   };
 }

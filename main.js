@@ -43,7 +43,7 @@ function frame(now) {
     // draw what is on screen, and what is still fading out
     if (!s.draw || (s.id !== current && getComputedStyle(s.canvas).opacity === '0')) continue;
     if (s.id === current && s.shown !== current) { s.shown = current; s.start = now; }
-    s.draw(calm.matches ? 8 : now / 1000, calm.matches ? 8 : (now - s.start) / 1000, s.id === current ? mouseOn(s.canvas) : null, hand);
+    s.draw(calm.matches ? 5.7 : now / 1000, calm.matches ? 5.7 : (now - s.start) / 1000, s.id === current ? mouseOn(s.canvas) : null, hand);
     if (s.id === current) hand.dx = hand.dy = hand.wheel = 0;
     busy = true;
   }
@@ -60,19 +60,22 @@ addEventListener('pointermove', (e) => { mouse = e.target.closest?.('main, heade
 for (const e of ['pointerup', 'pointercancel']) addEventListener(e, (p) => { if (p.pointerType !== 'mouse') mouse = null; });
 document.documentElement.addEventListener('pointerleave', () => { mouse = null; });
 
-// Turning and zooming, for the picture that wants it (Redline): what the hand did since the last moment.
-const hand = { dx: 0, dy: 0, wheel: 0, down: false }, grip = document.querySelector('.stage canvas[data-for=redline]'), fingers = new Map();
+// Turning (Redline, Postflight) and zooming (Redline): what the hand did since the last moment.
+const hand = { dx: 0, dy: 0, wheel: 0, down: false }, fingers = new Map();
 const spread = () => { const [a, b] = [...fingers.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
-grip.addEventListener('pointerdown', (e) => { if (e.button) return; fingers.set(e.pointerId, { x: e.clientX, y: e.clientY }); grip.setPointerCapture(e.pointerId); hand.down = true; grip.classList.add('held'); });
-grip.addEventListener('pointermove', (e) => {
-  const f = fingers.get(e.pointerId); if (!f) return;
-  if (fingers.size === 1) { hand.dx += e.clientX - f.x; if (e.pointerType === 'mouse') hand.dy += e.clientY - f.y; }
-  const before = fingers.size === 2 ? spread() : 0; f.x = e.clientX; f.y = e.clientY;
-  if (before) hand.wheel -= Math.log(spread() / before) / .0014;
-  play();
-});
-for (const k of ['pointerup', 'pointercancel', 'lostpointercapture']) grip.addEventListener(k, (e) => { fingers.delete(e.pointerId); if (!fingers.size) { hand.down = false; grip.classList.remove('held'); } });
-grip.addEventListener('wheel', (e) => { e.preventDefault(); hand.wheel += Math.max(-240, Math.min(240, e.deltaY * [1, 33, 400][e.deltaMode])) * (e.ctrlKey ? 5 : 1); play(); }, { passive: false });
+for (const grip of document.querySelectorAll('.stage canvas.grip')) {
+  const zooms = grip.dataset.for === 'redline';
+  grip.addEventListener('pointerdown', (e) => { if (e.button) return; fingers.set(e.pointerId, { x: e.clientX, y: e.clientY }); grip.setPointerCapture(e.pointerId); hand.down = true; grip.classList.add('held'); });
+  grip.addEventListener('pointermove', (e) => {
+    const f = fingers.get(e.pointerId); if (!f) return;
+    if (fingers.size === 1) { hand.dx += e.clientX - f.x; if (e.pointerType === 'mouse') hand.dy += e.clientY - f.y; }
+    const before = zooms && fingers.size === 2 ? spread() : 0; f.x = e.clientX; f.y = e.clientY;
+    if (before) hand.wheel -= Math.log(spread() / before) / .0014;
+    play();
+  });
+  for (const k of ['pointerup', 'pointercancel', 'lostpointercapture']) grip.addEventListener(k, (e) => { fingers.delete(e.pointerId); if (!fingers.size) { hand.down = false; grip.classList.remove('held'); } });
+  if (zooms) grip.addEventListener('wheel', (e) => { e.preventDefault(); hand.wheel += Math.max(-240, Math.min(240, e.deltaY * [1, 33, 400][e.deltaMode])) * (e.ctrlKey ? 5 : 1); play(); }, { passive: false });
+}
 
 function play() { if (!raf) raf = requestAnimationFrame(frame); }
 addEventListener('resize', play);
