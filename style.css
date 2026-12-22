@@ -2,7 +2,7 @@
 :root{--acc:#ff9040;--soft:#a3a3a3;--ease:cubic-bezier(.22,1,.36,1)}
 /* Everything is sized in rem, so the whole page grows with the screen: about 16px on a laptop, 27px on a 27-inch monitor. */
 html{font-size:16px}
-@media(min-width:821px){html{font-size:clamp(14px,min(.4rem + .8vw,2.03vh),34px)}}
+@media(min-width:821px){html{font-size:clamp(14px,min(.4rem + .8vw,1.985vh),34px)}}
 *,*::before,*::after{box-sizing:border-box}
 body{margin:0;background:#000;color:#fff;font:1rem/1.5 Inter,Arial,sans-serif;overflow-x:hidden}
 a{color:inherit;text-decoration:none}
@@ -17,7 +17,7 @@ h2{margin:0 0 .55rem;color:var(--acc);font-size:.72rem;line-height:1.4;font-weig
 .degree{margin:.1rem 0 2.55rem;color:#b4b4b4;font-size:.82rem;line-height:1.8;font-weight:300;letter-spacing:.17em;text-transform:uppercase}
 .experience{color:#c4c4c4;font-size:1.12rem;line-height:1.6;font-weight:400}
 
-main{margin-top:1.65rem;width:28rem;max-width:100%}
+main{margin-top:2.52rem;width:28rem;max-width:100%}
 main h2{margin-bottom:.8rem}
 #projects{position:relative;--dot:0px}
 /* the line, and the one dot that slides along it */
@@ -41,7 +41,7 @@ footer a:hover{color:var(--acc)}
 footer svg{width:1.05rem;height:1.05rem;flex:none}
 
 /* pictures fade out of the black */
-.stage{position:absolute;right:0;top:9.5rem;width:70%;aspect-ratio:16/9;pointer-events:none}
+.stage{position:absolute;right:0;top:10.6rem;width:70%;aspect-ratio:16/9;pointer-events:none}
 .stage>*{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transform:scale(1.025);transition:opacity .9s cubic-bezier(.4,0,.2,1),transform 1.4s var(--ease);will-change:opacity,transform;
   -webkit-mask-image:linear-gradient(to right,transparent 6%,#000 42%,#000 92%,transparent),linear-gradient(to bottom,transparent,#000 14%,#000 84%,transparent);-webkit-mask-composite:source-in;
   mask-image:linear-gradient(to right,transparent 6%,#000 42%,#000 92%,transparent),linear-gradient(to bottom,transparent,#000 14%,#000 84%,transparent);mask-composite:intersect}
