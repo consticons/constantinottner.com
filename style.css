@@ -10,12 +10,14 @@ a:focus-visible,button:focus-visible{outline:2px solid #fff;outline-offset:6px;b
 ul{list-style:none;margin:0;padding:0}
 .page{position:relative;overflow-x:clip;display:flex;flex-direction:column;max-width:92rem;min-height:100vh;min-height:100svh;margin:0 auto;padding:2.9rem clamp(20px,4.7vw,4rem) 1.9rem}
 header,main,footer{position:relative;z-index:1}
+/* only as wide as their text, so that the picture beside them can be touched */
+header,footer{align-self:flex-start}
 h1{margin:0 0 0 -.04em;font-size:4.5rem;line-height:1.08;font-weight:700;letter-spacing:-.025em}
 h2{margin:0 0 .55rem;color:var(--acc);font-size:.72rem;line-height:1.4;font-weight:600;letter-spacing:.15em;text-transform:uppercase}
-.degree{margin:.45rem 0 1.7rem;color:#b4b4b4;font-size:.82rem;line-height:1.95;font-weight:300;letter-spacing:.17em;text-transform:uppercase}
+.degree{margin:.1rem 0 2.55rem;color:#b4b4b4;font-size:.82rem;line-height:1.8;font-weight:300;letter-spacing:.17em;text-transform:uppercase}
 .experience{color:#c4c4c4;font-size:1.12rem;line-height:1.6;font-weight:400}
 
-main{margin-top:1.9rem;width:28rem;max-width:100%}
+main{margin-top:1.65rem;width:28rem;max-width:100%}
 main h2{margin-bottom:.8rem}
 #projects{position:relative;--dot:0px}
 /* the line, and the one dot that slides along it */
@@ -46,7 +48,13 @@ footer svg{width:1.05rem;height:1.05rem;flex:none}
 .stage>.on{opacity:.85;transform:none}
 .stage canvas{top:-2rem;height:auto;aspect-ratio:16/10}
 .stage canvas.on{opacity:1}
-.stage canvas[data-for=postflight]{-webkit-mask-image:linear-gradient(to right,transparent 2%,#000 17%,#000 94%,transparent),linear-gradient(transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(to right,transparent 2%,#000 17%,#000 94%,transparent),linear-gradient(transparent,#000 9%,#000 91%,transparent)}
+.stage canvas[data-for=redline].on{pointer-events:auto;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.stage canvas[data-for=redline].held{cursor:grabbing}
+.stage canvas:not([data-for=livesky]){-webkit-mask-image:linear-gradient(to right,transparent 2%,#000 17%,#000 94%,transparent),linear-gradient(transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(to right,transparent 2%,#000 17%,#000 94%,transparent),linear-gradient(transparent,#000 9%,#000 91%,transparent)}
+@media(min-width:821px){
+  .stage canvas[data-for=windtunnel]{-webkit-mask-image:linear-gradient(to right,transparent 7%,#000 34%,#000 90%,transparent),linear-gradient(transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(to right,transparent 7%,#000 34%,#000 90%,transparent),linear-gradient(transparent,#000 9%,#000 91%,transparent)}
+  .stage canvas[data-for=redline]{-webkit-mask-image:linear-gradient(to right,transparent 5%,#000 17%,#000 94%,transparent),linear-gradient(transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(to right,transparent 5%,#000 17%,#000 94%,transparent),linear-gradient(transparent,#000 9%,#000 91%,transparent)}
+}
 
 @media(max-width:820px){
   .page{padding-top:2.6rem}
@@ -55,7 +63,7 @@ footer svg{width:1.05rem;height:1.05rem;flex:none}
   .stage{position:relative;top:0;width:100%;margin-top:1.8rem}
   .stage>*{-webkit-mask-image:none;mask-image:none}
   .stage canvas{top:0;aspect-ratio:16/9}
-  .stage canvas[data-for=postflight]{-webkit-mask-image:linear-gradient(to right,#000 86%,transparent),linear-gradient(transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(to right,#000 86%,transparent),linear-gradient(transparent,#000 18%,#000 82%,transparent);-webkit-mask-composite:source-in;mask-composite:intersect}
+  .stage canvas:not([data-for=livesky]){-webkit-mask-image:linear-gradient(to right,#000 86%,transparent),linear-gradient(transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(to right,#000 86%,transparent),linear-gradient(transparent,#000 18%,#000 82%,transparent);-webkit-mask-composite:source-in;mask-composite:intersect}
   main{margin-top:1.8rem;width:100%}
   footer{padding-top:2.4rem}
 }

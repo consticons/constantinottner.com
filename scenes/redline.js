@@ -1,116 +1,116 @@
-// Redline: orange and white streams chase each other through the real pipes of the plant.
-// When an orange stream reaches a machine, the machine lights up and rings spread over the floor.
-import { context, program, fit, texture } from './gl.js';
+// Redline: the data centre cooling plant from the project page as a real 3D model.
+// It turns slowly by itself. Drag turns it, the mouse wheel zooms to where the mouse is.
+import { context, program, fit } from './gl.js';
 
 // ---- the knobs ----
-const SPEED = 3.4;        // metres per second
-const ORANGE_TAIL = 9.5;  // length of the orange stream, in metres
-const WHITE_TAIL = 6.5;
-const WHITE_GAP = 10.5;   // how far the white stream follows behind the orange one
-const RING_TIME = 3.6;    // seconds until the rings are gone
-const RING_SIZE = 4.6;    // metres
-const PLANT = 0.42;       // brightness of the dark plant
-// The streams repeat every 20 metres. The flow map is baked for this length.
-const PERIOD = 20;
+const TURN = 3.2;            // degrees per second when nobody touches it
+const VIEW = [-33, 27];      // first view: around, from above (degrees)
+const SPEED = 3.0;           // of the orange flow, in metres per second
+const STREAM = 13;           // length of one orange stream, in metres
+const EVERY = 20;            // one stream every ... metres (the pipes are measured for 20)
+const REST = .035;           // how orange the pipes are between two streams
+const LIGHT = .40;           // brightness of the machines
+const MIRROR = .16;          // reflection on the floor
+const ZOOM = [.8, 6];        // furthest and closest
 
-// Machines: position on the floor (x, z), centre in the picture (px), where on the way the stream arrives
-const MACHINES = [
-  [-11.3, 5, 422, 802, 71.2], // P-201, condenser pump
-  [-5.6, 5.2, 752, 687, 16.7], // CH-101, chiller
-  [0.6, 5.2, 1074, 579, 22.8], // CH-102, chiller
-  [-5.6, -6.4, 435, 330, 49.8], // CT-102, cooling tower
-  [-10.6, -6.4, 175, 401, 54.6], // CT-101, cooling tower
-  [6.6, 6.3, 1396, 519, 27.2], // P-101B, chilled water pump
-  [12.2, 4.9, 1590, 375, 54.8], // HALL-1, server racks
-  [0.2, -6.2, 719, 220, 82.2], // T-101, buffer tank
-];
-const PLANT_W = 1780, PLANT_H = 920;
+async function load(url) {
+  const file = await fetch(url), raw = await new Response(file.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+  const size = new DataView(raw).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(raw, 4, size)));
+  // the file is stored column by column, because that packs smaller
+  const back = (from, rows, bytes) => { const a = new Uint8Array(raw, from, rows * bytes), b = new Uint8Array(rows * bytes); for (let c = 0; c < bytes; c++) for (let r = 0, k = c * rows; r < rows; r++) b[r * bytes + c] = a[k + r]; return b; };
+  const vertices = back(4 + size, head.vertices, 16), index = new Uint32Array(back(4 + size + head.vertices * 16, head.index, 4).buffer);
+  for (let i = 0, v = 0; i < index.length; i++) { v += (index[i] >>> 1) ^ -(index[i] & 1); index[i] = v; }
+  return { ...head, vertices, index };
+}
+
+const VERTEX = `
+layout(location = 0) in vec4 P; layout(location = 1) in vec3 N; layout(location = 2) in uvec3 K; // material, shade, spinning part
+uniform vec3 low; uniform float unit, flip, t; uniform mat4 view; uniform vec4 spins[7];
+out vec3 p, n; out float shade, way; flat out uint kind;
+void main() {
+  p = low + P.xyz * unit; n = N; kind = K.x; shade = float(K.y) / 255.; way = P.w > 65534. ? -1. : P.w / 400.;
+  if (K.z > 0u) { // fans and shafts turn
+    vec4 s = spins[K.z]; float a = t * (s.w < 1.5 ? 1.1 : 2.6), c = cos(a), d = sin(a); vec3 q = p - s.xyz;
+    if (s.w < 1.5) { q.xz = mat2(c, -d, d, c) * q.xz; n.xz = mat2(c, -d, d, c) * n.xz; } else { q.yz = mat2(c, d, -d, c) * q.yz; n.yz = mat2(c, d, -d, c) * n.yz; }
+    p = q + s.xyz;
+  }
+  gl_Position = view * vec4(p.x, p.y * flip, p.z, 1.);
+}`;
 
 const FRAGMENT = `
-uniform sampler2D plant, flow;
-uniform vec2 size;
-uniform vec4 place;               // where the plant sits: x, y, scale
-uniform float t;
-uniform vec4 machine[${MACHINES.length}]; // floor x, floor z, seconds since the stream arrived, on or off
-uniform vec2 centre[${MACHINES.length}];
+in vec3 p, n; in float shade, way; flat in uint kind;
+uniform vec3 eye, key; uniform float t, flip, light;
 out vec4 color;
-const vec2 P = vec2(${PLANT_W}., ${PLANT_H}.);
-const vec3 ORANGE = vec3(1., .565, .25), WHITE = vec3(.96, .975, 1.);
-const mat3 FLOOR = mat3(.0199371, .0128642, 3.41599e-11, -.0245306, .0403012, .000628204, -4.85708, -32.3124, 1.);
-
-float part(vec2 p, float row) { return texture(plant, vec2(p.x / P.x, (clamp(p.y, 2., P.y - 2.) / P.y + row) / 3.)).r; }
-
-// one stream: soft front, bright head, long fading tail
-float comet(float d, float tail) { d = mod(d, ${PERIOD}.); return pow(max(0., 1. - d / tail), 1.7) + .9 * smoothstep(${PERIOD}. - .5, ${PERIOD}., d); }
-vec2 streams(float s) { float d = t * ${SPEED.toFixed(2)} - s; return vec2(comet(d, ${ORANGE_TAIL.toFixed(2)}), comet(d - ${WHITE_GAP.toFixed(2)}, ${WHITE_TAIL.toFixed(2)}) * .92); }
-
-vec3 pipeAt(ivec2 p) { // orange, white, pipe
-  if (p.x < 0 || p.y < 0 || p.x >= ${PLANT_W} || p.y >= ${PLANT_H}) return vec3(0.);
-  vec3 f = texelFetch(flow, p, 0).rgb;
-  if (f.b == 0.) return vec3(0.);
-  return vec3(streams((f.r * 255. * 256. + f.g * 255.) / 65535. * 128.), 1.) * f.b;
-}
-vec3 pipe(vec2 p) {
-  p -= .5; ivec2 i = ivec2(floor(p)); vec2 f = fract(p);
-  return mix(mix(pipeAt(i), pipeAt(i + ivec2(1, 0)), f.x), mix(pipeAt(i + ivec2(0, 1)), pipeAt(i + ivec2(1, 1)), f.x), f.y);
-}
-
 void main() {
-  vec2 p = (vec2(gl_FragCoord.x, size.y - gl_FragCoord.y) - place.xy) / place.z;
-  vec3 c = vec3(0.);
-  bool inside = p.x > 0. && p.y > 0. && p.x < P.x && p.y < P.y;
-  float body = 0., line = 0., light = 0.;
-  if (inside) { line = part(p, 0.); light = part(p, 1.); body = part(p, 2.); c = vec3(body * .05 + line * ${PLANT.toFixed(2)}); }
-
-  // rings on the floor, and the machine lighting up
-  vec3 q = FLOOR * vec3(p, 1.); vec2 ground = q.xy / q.z;
-  float flash = 0., rings = 0.;
-  for (int i = 0; i < ${MACHINES.length}; i++) {
-    float age = machine[i].z; if (machine[i].w == 0.) continue;
-    float hit = smoothstep(0., .35, age) * exp(-age * .95);
-    vec2 d = (p - centre[i]) / vec2(150., 125.);
-    flash += hit * exp(-dot(d, d) * 1.6);
-    float r = length(ground - machine[i].xy), fine = fwidth(r) * 1.1 + .012;
-    for (int k = 0; k < 3; k++) {
-      float a = (age - float(k) * .42) / ${RING_TIME.toFixed(2)}; if (a <= 0. || a >= 1.) continue;
-      float R = ${RING_SIZE.toFixed(2)} * (1. - pow(1. - a, 2.4));
-      rings += (1. - smoothstep(fine * .6, fine * 1.8, abs(r - R))) * pow(1. - a, 1.6) * (1. - float(k) * .22);
-    }
+  vec3 m = normalize(n), e = normalize(eye - p), h = normalize(key + e);
+  if (flip > 0. && dot(m, e) < 0.) m = -m;
+  float base = kind == 0u ? .30 : kind == 1u ? .13 : kind == 2u ? .16 : kind == 3u ? .07 : kind == 4u ? .09 : kind == 5u ? .2 : .1;
+  float k = max(dot(m, key), 0.), sky = .5 + .5 * m.y, edge = pow(1. - max(dot(m, e), 0.), 4.);
+  float side = max(dot(m, normalize(vec3(-key.z, .25, key.x))), 0.);
+  float ao = mix(.22, 1., shade * shade);
+  float lit = base * (.05 + .20 * sky + 1.15 * k + .16 * side) * ao;
+  float shine = pow(max(dot(m, h), 0.), kind == 4u || kind == 5u ? 70. : 30.) * .30 * ao + edge * .16 * ao;
+  vec3 c = vec3(.97, .985, 1.) * (lit + shine) * light;
+  if (way >= 0.) { // the flow: a soft front, then a long tail
+    float d = mod(t * ${SPEED.toFixed(2)} - way, ${EVERY.toFixed(1)});
+    float f = pow(max(0., 1. - d / ${STREAM.toFixed(1)}), 1.9) * smoothstep(0., .8, d);
+    float o = mix(${REST.toFixed(3)}, 1., f);
+    vec3 orange = vec3(1., .262, .042) * (.30 + .22 * sky + .72 * k + .12 * side) * mix(.45, 1., ao);
+    c = mix(c, orange * 1.05 + vec3(1., .6, .3) * shine * .5, o);
   }
-  c = mix(c, vec3(light) * vec3(1., .97, .94), clamp(flash, 0., 1.) * body);
-  c += ORANGE * rings * (1. - body * .82) * .95;
-
-  // the streams, with a soft glow around them
-  vec3 f = pipe(p);
-  float o = min(f.x, 1.15), w = min(f.y, 1.05);
-  c = mix(c, c * .25, clamp(o + w, 0., 1.));
-  c += ORANGE * o + WHITE * w * (1. - min(o, 1.));
-  vec2 glow = vec2(0.);
-  for (int i = 0; i < 14; i++) { float a = float(i) * 2.399963, r = 5. + float(i) * 2.1; glow += pipeAt(ivec2(p + vec2(cos(a), sin(a)) * r)).xy * exp(-r * r / 420.); }
-  c += (ORANGE * glow.x + WHITE * glow.y * .6) * .034;
-  color = vec4(c, 1.);
+  if (flip < 0.) c *= ${MIRROR.toFixed(3)} * exp(-p.y * .75);
+  color = vec4(pow(c, vec3(1. / 2.2)), 1.);
 }`;
 
 export async function redline(canvas) {
-  const gl = context(canvas);
-  const { u } = program(gl, 'void main() { gl_Position = vec4(vec2(gl_VertexID % 2, gl_VertexID / 2) * 4. - 1., 0., 1.); }', FRAGMENT);
-  await Promise.all([texture(gl, 0, '/img/redline-plant.webp', true), texture(gl, 1, '/img/redline-flow.png', false)]);
-  gl.uniform1i(u('plant'), 0); gl.uniform1i(u('flow'), 1);
-  gl.uniform2fv(u('centre'), MACHINES.flatMap((m) => [m[2], m[3]]));
-  const beat = PERIOD / SPEED;
-  return (t) => {
-    const [w, h] = fit(gl, 1.6), wide = canvas.clientWidth > 600;
-    // on a wide screen the plant keeps clear of the text on the left
-    const s = Math.min(w * (wide ? .88 : .98) / PLANT_W, h * .9 / PLANT_H);
-    gl.uniform2f(u('size'), w, h);
-    gl.uniform4f(u('place'), wide ? w - PLANT_W * s - w * .015 : (w - PLANT_W * s) / 2, (h - PLANT_H * s) / 2, s, 0);
-    gl.uniform1f(u('t'), t);
-    gl.uniform4fv(u('machine'), MACHINES.flatMap((m, i) => {
-      const n = t / beat - m[4] / PERIOD, round = Math.floor(n);
-      // every machine answers every second time, so that the picture stays calm
-      const on = (((round + i) % 2) + 2) % 2 === 0;
-      return [m[0], m[1], (n - round) * beat, on ? 1 : 0];
-    }));
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  const gl = context(canvas, { antialias: true, depth: true });
+  const plant = await load('/scenes/plant.bin'), { u } = program(gl, VERTEX, FRAGMENT);
+  gl.enable(gl.DEPTH_TEST); gl.clearColor(0, 0, 0, 1);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, plant.vertices, gl.STATIC_DRAW);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, plant.index, gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.UNSIGNED_SHORT, false, 16, 0);
+  gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.BYTE, true, 16, 8);
+  gl.enableVertexAttribArray(2); gl.vertexAttribIPointer(2, 3, gl.UNSIGNED_BYTE, 16, 11);
+  gl.uniform3fv(u('low'), plant.low); gl.uniform1f(u('unit'), plant.step); gl.uniform1f(u('light'), LIGHT);
+  gl.uniform4fv(u('spins'), [0, 0, 0, 0, ...plant.spins.flat()]);
+
+  const RAD = Math.PI / 180, FAR = 62, CENTRE = [.4, 1.5, 0], clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  // where the camera is, where it is going, and how fast it turns by itself
+  let now, to, idle, last = 0, was = Infinity;
+  const reset = () => { now = { a: VIEW[0], b: VIEW[1], z: 1, x: 0, y: 0 }; to = { ...now }; idle = 1; };
+  reset();
+
+  return (t, since = 0, mouse = null, hand = null) => {
+    const [w, h] = fit(gl, 2), dt = clamp(t - last, 0, .05), wide = canvas.clientWidth > 600; last = t;
+    if (since < was) reset(); was = since; // opened again: back to the first view
+
+    if (hand?.down) idle = 0; else idle = Math.min(1, idle + dt / 2.5);
+    to.a += TURN * idle * idle * dt;
+    if (hand) {
+      to.a -= hand.dx * .32; to.b = clamp(to.b + hand.dy * .25, 4, 86);
+      if (hand.wheel) { // zoom to the spot under the mouse
+        const z = clamp(to.z * Math.exp(-hand.wheel * .0014), ...ZOOM), f = z / to.z, mx = mouse ? mouse.x / canvas.clientWidth * 2 - 1 : 0, my = mouse ? 1 - mouse.y / canvas.clientHeight * 2 : 0;
+        const room = Math.max(0, z - 1) * .75;
+        to.x = clamp(mx + (to.x - mx) * f, -room, room); to.y = clamp(my + (to.y - my) * f, -room * .7, room * .7); to.z = z;
+      }
+    }
+    const e = dt ? 1 - Math.exp(-dt * 9) : 1; for (const k in now) now[k] += (to[k] - now[k]) * e;
+
+    const a = now.a * RAD, b = now.b * RAD, f = [Math.cos(b) * Math.sin(a), Math.sin(b), Math.cos(b) * Math.cos(a)], r = [Math.cos(a), 0, -Math.sin(a)];
+    const up = [f[1] * r[2] - f[2] * r[1], f[2] * r[0] - f[0] * r[2], f[0] * r[1] - f[1] * r[0]], eye = CENTRE.map((c, i) => c + f[i] * FAR);
+    const dot = (p, q) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2], sx = (wide ? 3.55 : 3.8) * now.z, sy = sx * w / h, ox = (wide ? .05 : 0) + now.x, oy = now.y + .02;
+    const A = [...r, -dot(r, eye)], B = [...up, -dot(up, eye)], C = [...f, -dot(f, eye)], near = 30, far = 100;
+    const m = []; for (let i = 0; i < 4; i++) m.push(A[i] * sx - C[i] * ox, B[i] * sy - C[i] * oy, -C[i] * (far + near) / (far - near) - (i === 3 ? 2 * far * near / (far - near) : 0), -C[i]);
+    gl.uniformMatrix4fv(u('view'), false, m); gl.uniform1f(u('t'), t);
+    // the light comes with the camera, so that every view looks good
+    const q = a - .95; const key = [Math.sin(q) * .62, .72, Math.cos(q) * .62], l = Math.hypot(...key);
+    gl.uniform3f(u('key'), ...key.map((v) => v / l));
+
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    for (const flip of [-1, 1]) {
+      gl.uniform1f(u('flip'), flip); gl.uniform3f(u('eye'), eye[0], eye[1] * flip, eye[2]);
+      gl.drawElements(gl.TRIANGLES, plant.index.length, gl.UNSIGNED_INT, 0);
+      if (flip < 0) gl.clear(gl.DEPTH_BUFFER_BIT);
+    }
   };
 }

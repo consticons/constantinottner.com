@@ -21,7 +21,7 @@ function follow(W, H, at, mouse, dt) {
   const spot = (i) => { const p = at(...SPOTS[i % 4]); return [p[0] / W, p[1] / H]; };
   if (box.x === null) { [box.x, box.y] = spot(0); box.fromX = box.x; box.fromY = box.y; }
   if (mouse) {
-    const e = 1 - Math.exp(-dt * 12);
+    const e = dt ? 1 - Math.exp(-dt * 12) : 1;
     box.x += (mouse.x / W - box.x) * e; box.y += (mouse.y / H - box.y) * e;
     box.fromX = box.x; box.fromY = box.y; box.clock = STAY - 1; // one more second here, then on
     return;
