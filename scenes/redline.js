@@ -91,8 +91,8 @@ export async function redline(canvas) {
 
   // two small pictures: the nearest surfaces, and the ones furthest away. That makes the machines see-through
   const sheet = () => { const o = { f: gl.createFramebuffer(), look: gl.createTexture(), depth: gl.createTexture() }; for (const x of [o.look, o.depth]) { gl.bindTexture(gl.TEXTURE_2D, x); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); } return o; };
-  const near = sheet(), rear = sheet(); let small = [0, 0];
-  const resize = (w, h) => { small = [w, h]; gl.activeTexture(gl.TEXTURE0); for (const o of [near, rear]) { gl.bindTexture(gl.TEXTURE_2D, o.look); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); gl.bindTexture(gl.TEXTURE_2D, o.depth); gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT24, w, h, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null);
+  const near = sheet(), rear = sheet(); let small = [0, 0], turns = 0;
+  const resize = (w, h) => { small = [w, h]; turns = 0; gl.activeTexture(gl.TEXTURE0); for (const o of [near, rear]) { gl.bindTexture(gl.TEXTURE_2D, o.look); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); gl.bindTexture(gl.TEXTURE_2D, o.depth); gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT24, w, h, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null);
     gl.bindFramebuffer(gl.FRAMEBUFFER, o.f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, o.look, 0); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, o.depth, 0); } gl.bindFramebuffer(gl.FRAMEBUFFER, null); };
 
   const RAD = Math.PI / 180, FAR = 62, CENTRE = [.4, 1.5, 0], clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -128,7 +128,8 @@ export async function redline(canvas) {
 
     gl.bindVertexArray(body); gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 0); gl.viewport(0, 0, lw, lh);
     gl.useProgram(surface.p); gl.uniformMatrix4fv(surface.u('view'), false, m); gl.uniform1f(surface.u('t'), t); gl.uniform3f(surface.u('eye'), ...eye);
-    for (const [o, z, test] of [[near, 1, gl.LESS], [rear, 0, gl.GREATER]]) { gl.bindFramebuffer(gl.FRAMEBUFFER, o.f); gl.clearDepth(z); gl.depthFunc(test); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_INT, 0); }
+    // the hidden lines are so faint that every second picture is enough for them
+    for (const [o, z, test] of [[near, 1, gl.LESS], ...(turns++ % 2 ? [] : [[rear, 0, gl.GREATER]])]) { gl.bindFramebuffer(gl.FRAMEBUFFER, o.f); gl.clearDepth(z); gl.depthFunc(test); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_INT, 0); }
 
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h); gl.clearDepth(1); gl.depthFunc(gl.LEQUAL); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.bindVertexArray(none); gl.disable(gl.DEPTH_TEST); gl.useProgram(draw.p);
