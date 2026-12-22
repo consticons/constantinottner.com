@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Constantin Ottner</title>
+<meta name="description" content="Constantin Ottner. BSc Mechanical Engineering &amp; Management, TU Wien. Experience in consulting, automation and process engineering.">
+<link rel="canonical" href="https://constantinottner.com/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://constantinottner.com/">
+<meta property="og:title" content="Constantin Ottner">
+<meta property="og:description" content="BSc Mechanical Engineering &amp; Management, TU Wien. Four projects: Wind tunnel, LiveSky, Redline, Postflight.">
+<meta property="og:image" content="https://constantinottner.com/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="page">
+  <header>
+    <h1>Constantin Ottner</h1>
+    <p class="degree">BSc Mechanical Engineering <span>&amp; Management,</span> <span>TU Wien</span></p>
+    <p class="about">Experience in consulting, automation and process engineering</p>
+  </header>
+
+  <div class="stage" aria-hidden="true">
+    <img src="/img/windtunnel.jpg" alt="" data-for="windtunnel" class="on">
+    <img src="/img/redline.jpg" alt="" data-for="redline">
+    <img src="/img/postflight.jpg" alt="" data-for="postflight">
+    <canvas data-for="livesky"></canvas>
+  </div>
+
+  <main>
+    <ul id="projects">
+      <li class="on" data-id="windtunnel"><button aria-expanded="true">Wind tunnel</button><p>Draw a shape and see how air moves around it. <a href="/windtunnel/">Open<span class="sr"> Wind tunnel</span></a></p></li>
+      <li data-id="livesky"><button aria-expanded="false">LiveSky</button><p>Chrome extension. Live air traffic across any website. <a href="https://chromewebstore.google.com/detail/livesky/edmomchieombbnchjailomieklfmlkhm">Open<span class="sr"> LiveSky</span></a></p></li>
+      <li data-id="redline"><button aria-expanded="false">Redline</button><p>Turns plant drawings into 3D and shows what fails next. <a href="/redline/">Open<span class="sr"> Redline</span></a></p></li>
+      <li data-id="postflight"><button aria-expanded="false">Postflight</button><p>Takes an AI agent back to the step before its mistake. <a href="/postflight/">Open<span class="sr"> Postflight</span></a></p></li>
+    </ul>
+  </main>
+
+  <footer><a href="https://www.linkedin.com/in/constantin-ottner">LinkedIn</a><a href="mailto:constantin.ottner@gmail.com">constantin.ottner@gmail.com</a></footer>
+</div>
+<script src="/main.js" defer></script>
+</body>
+</html>
