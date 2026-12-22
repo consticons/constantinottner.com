@@ -5,11 +5,17 @@ Static site, served by GitHub Pages. No build step: what is in this folder is wh
 | Folder | Address |
 |---|---|
 | `index.html`, `style.css`, `main.js` | constantinottner.com |
+| `scenes/` | the animations on the right of the homepage |
 | `redline/` | constantinottner.com/redline/ |
 | `postflight/` | constantinottner.com/postflight/ |
 | `site.css` | shared by all pages: smooth change between pages, link back to the homepage |
 
 LiveSky links to the Chrome Web Store. The wind tunnel is not online yet.
+
+## Changing the homepage animations
+
+Every animation is one file: `scenes/livesky.js`, `scenes/redline.js`, `scenes/postflight.js`. The values to play with (speed, length of the streams, size of the rings, height and number of towers) are at the top of the file under "the knobs".
+`img/redline-flow.png` holds the position of every pipe pixel along the way of the water, `img/redline-plant.webp` the drawing, the lit model and its outline.
 
 ## Updating a project
 

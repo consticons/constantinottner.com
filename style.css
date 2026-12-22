@@ -54,6 +54,7 @@ footer svg{width:1.05rem;height:1.05rem;flex:none}
   .stage{position:relative;top:0;width:100%;margin-top:1.8rem}
   .stage>*{-webkit-mask-image:none;mask-image:none}
   .stage canvas{top:0;aspect-ratio:16/9}
+  .stage canvas[data-for=postflight]{-webkit-mask-image:linear-gradient(transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(transparent,#000 18%,#000 82%,transparent)}
   main{margin-top:1.8rem;width:100%}
   footer{padding-top:2.4rem}
 }
