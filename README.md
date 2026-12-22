@@ -15,6 +15,7 @@ LiveSky links to the Chrome Web Store. The wind tunnel is not online yet.
 ## Changing the homepage animations
 
 Every animation is one file: `scenes/livesky.js`, `scenes/redline.js`, `scenes/postflight.js`. The values to play with (speed, length of the streams, size of the rings, height and number of towers) are at the top of the file under "the knobs".
+Each scene is called with the time, the seconds since it was opened, and the mouse position on the picture (or `null`). LiveSky moves its frame with the mouse, Postflight lifts its tiles.
 `img/redline-flow.png` holds the position of every pipe pixel along the way of the water, `img/redline-plant.webp` the drawing, the lit model and its outline.
 
 ## Updating a project
