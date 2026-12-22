@@ -1,0 +1,17 @@
+/* Shared by the homepage and every project page: they open into each other as one site. */
+@view-transition{navigation:auto}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.45s}
+@media(prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+
+/* The name next to a project's logo leads back to all projects. */
+.co-by{display:flex;align-items:center;gap:.45em;flex:none;margin-left:16px;padding:10px 0 10px 16px;color:inherit;font-size:15px;line-height:1.2;font-weight:500;letter-spacing:0;text-decoration:none;white-space:nowrap;background:linear-gradient(currentColor,currentColor) 0 50%/1px 18px no-repeat;opacity:.78;transition:opacity .2s}
+.brand+.co-by{margin-left:-10px}
+.co-by:hover{opacity:1}
+.co-by:hover span{text-decoration:underline;text-underline-offset:5px}
+.co-by svg{display:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:374px){.co-short+*{margin-left:auto}.bar .co-short{padding-right:0}.bar .logo svg{display:none}}
+@media(max-width:560px){
+  .co-by.co-short{order:-1;margin:0;padding:11px 6px 11px 0;background:none;opacity:1}
+  .co-by.co-short svg{display:block}
+  .co-by.co-short span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+}

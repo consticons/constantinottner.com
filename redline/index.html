@@ -8,23 +8,29 @@
 <meta name="description" content="A concept by Constantin Ottner: turn plant drawings into a 3D model and see what stops when a part fails.">
 <meta property="og:title" content="Redline: find the weakest point in your plant">
 <meta property="og:description" content="Turn plant drawings into a 3D model and see what stops when a part fails.">
-<meta property="og:image" content="https://constantinottner.com/redline/og.jpg">
+
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <script type="module" crossorigin src="./assets/index-Dcri78FR.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-lzc027Dp.css">
-<!-- film/redline.mp4 is not here yet. Remove this line once it is. -->
-<style>[data-film],#film{display:none!important}</style>
+<link rel="canonical" href="https://constantinottner.com/redline/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://constantinottner.com/redline/">
+<meta property="og:image" content="https://constantinottner.com/redline/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/site.css">
+<style>html:not(.has-film) [data-film],html:not(.has-film) #film{display:none!important}</style>
+<script>fetch('./film/redline.mp4',{method:'HEAD'}).then(r=>r.ok&&document.documentElement.classList.add('has-film')).catch(()=>{})</script>
 </head>
 <body>
 <a class="skip" href="#checks">Skip the 3D story</a>
 <header class="bar" id="bar">
-  <a class="logo" href="#top"><svg viewBox="0 0 34 20" aria-hidden="true"><path class="lm" d="M1 15H11"/><path class="lr" d="M11 15L18 5H33"/><circle class="lr" cx="11" cy="15" r="2.6"/></svg>Redline</a>
+  <a class="logo" href="#top"><svg viewBox="0 0 34 20" aria-hidden="true"><path class="lm" d="M1 15H11"/><path class="lr" d="M11 15L18 5H33"/><circle class="lr" cx="11" cy="15" r="2.6"/></svg>Redline</a><a class="co-by co-short" href="/" title="All projects by Constantin Ottner"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.500 4L6.500 10L12.500 16"/></svg><span>by Constantin Ottner</span></a>
   <nav><a href="#top">Home</a><a href="#how">How it works</a><a href="#lab">Break a plant</a><a href="#checks">Checks</a><a href="#hood">Under the hood</a><a href="https://www.linkedin.com/in/constantin-ottner" target="_blank" rel="noopener">LinkedIn</a></nav>
   <button class="btn" data-film>Open the demo</button>
   <button class="mbtn" data-menu aria-expanded="false" aria-controls="menu" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8H21M3 16H21"/></svg></button>
 </header>
-<div id="menu" hidden><a href="#top">Home</a><a href="#how">How it works</a><a href="#lab">Break a plant</a><a href="#checks">Checks</a><a href="#docs">Documents</a><a href="#hood">Under the hood</a><a href="https://www.linkedin.com/in/constantin-ottner" target="_blank" rel="noopener">LinkedIn</a></div>
+<div id="menu" hidden><a href="/">All projects</a><a href="#top">Home</a><a href="#how">How it works</a><a href="#lab">Break a plant</a><a href="#checks">Checks</a><a href="#docs">Documents</a><a href="#hood">Under the hood</a><a href="https://www.linkedin.com/in/constantin-ottner" target="_blank" rel="noopener">LinkedIn</a></div>
 <div id="wipe" aria-hidden="true"></div>
 
 <main>
@@ -98,7 +104,7 @@
   <figure class="code"><pre id="code"></pre><figcaption>One condenser line, straight from the source: where it starts and ends, its path in space (p3) and on paper (p2).</figcaption></figure>
 </section>
 
-<footer class="wrap foot"><p>Concept designed by Constantin Ottner</p><a href="https://www.linkedin.com/in/constantin-ottner" target="_blank" rel="noopener">Find me on LinkedIn</a></footer>
+<footer class="wrap foot"><p>Concept designed by <a href="/">Constantin Ottner</a></p><a href="https://www.linkedin.com/in/constantin-ottner" target="_blank" rel="noopener">Find me on LinkedIn</a></footer>
 </div>
 </main>
 

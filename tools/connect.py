@@ -1,0 +1,42 @@
+"""Connects the project pages to constantinottner.com.
+
+Run `python3 tools/connect.py` after replacing a project folder. It adds the link back to the
+homepage, the shared stylesheet, the preview tags for shared links and the right LinkedIn address.
+Running it twice changes nothing.
+"""
+import pathlib
+import re
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+SITE = 'https://constantinottner.com'
+LINKEDIN = 'https://www.linkedin.com/in/constantin-ottner'
+PREVIEW = {'redline': 'og.jpg', 'postflight': 'poster.jpg'}
+CHEVRON = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.500 4L6.500 10L12.500 16"/></svg>'
+
+for name, picture in PREVIEW.items():
+    page = ROOT / name / 'index.html'
+    if not page.exists():
+        continue
+    html = page.read_text(encoding='utf-8')
+    if '/site.css' not in html:
+        # link back to all projects, next to the logo
+        short = ' co-short' if 'data-menu' in html else ''
+        by = f'<a class="co-by{short}" href="/" title="All projects by Constantin Ottner">{CHEVRON}<span>by Constantin Ottner</span></a>'
+        html, found = re.subn(r'(<a class="(?:logo|brand)".*?</a>)', lambda m: m[1] + by, html, count=1, flags=re.S)
+        assert found, f'{name}: no logo found'
+        html = html.replace('Concept designed by Constantin Ottner', 'Concept designed by <a href="/">Constantin Ottner</a>')
+        html = html.replace('<div id="menu" hidden>', '<div id="menu" hidden><a href="/">All projects</a>')
+        html = html.replace('<a id="cta" href="#">', '<a id="cta" href="#" target="_blank" rel="noopener">')
+        # preview when the link is shared
+        html = re.sub(r'<meta property="og:image" content="[^"]*">', '', html)
+        head = (f'<link rel="canonical" href="{SITE}/{name}/">\n<meta property="og:type" content="website">\n'
+                f'<meta property="og:url" content="{SITE}/{name}/">\n<meta property="og:image" content="{SITE}/{name}/{picture}">\n'
+                '<meta name="twitter:card" content="summary_large_image">\n<link rel="stylesheet" href="/site.css">\n')
+        html = html.replace('</head>', head + '</head>', 1)
+    html = re.sub(r'https://www\.linkedin\.com/search/results/people/\?keywords=[^\'"]*', LINKEDIN, html)
+    # Redline: the demo button and film stay hidden until the film file is in the folder
+    if name == 'redline' and 'has-film' not in html:
+        html = html.replace('</head>', '<style>html:not(.has-film) [data-film],html:not(.has-film) #film{display:none!important}</style>\n'
+                            "<script>fetch('./film/redline.mp4',{method:'HEAD'}).then(r=>r.ok&&document.documentElement.classList.add('has-film')).catch(()=>{})</script>\n</head>", 1)
+    page.write_text(html, encoding='utf-8')
+    print('connected', name)
