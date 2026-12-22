@@ -67,13 +67,14 @@ void main() {
 
 // third step: the orange flow in the pipes
 const FLOW = `
-in vec3 p, n; in float shade, way; flat in uint kind; uniform vec3 eye, key; uniform float t, strength; out vec4 color;
+in vec3 p, n; in float shade, way; flat in uint kind; uniform vec3 eye, key; uniform float t; uniform sampler2D depth; uniform vec2 size, small; out vec4 color;
 void main() {
   if (way < 0.) discard;
   float d = mod(t * ${SPEED.toFixed(2)} - way, ${EVERY.toFixed(1)}), f = pow(max(0., 1. - d / ${STREAM.toFixed(1)}), 1.7) * smoothstep(0., .8, d);
   vec3 m = normalize(n), e = normalize(eye - p); float k = max(dot(m, key), 0.), rim = pow(1. - max(dot(m, e), 0.), 3.), shine = pow(max(dot(m, normalize(key + e)), 0.), 60.);
   vec3 c = vec3(1., .262, .042) * (.36 + .22 * (.5 + .5 * m.y) + .66 * k) * mix(.6, 1., shade) + vec3(1., .6, .3) * shine * .16;
-  float a = clamp(f * 1.15 + rim * .10 * step(.02, f), 0., 1.) * strength; color = vec4(pow(c, vec3(1. / 2.2)) * a, a);
+  float a = clamp(f * 1.15 + rim * .10 * step(.02, f), 0., 1.) ; if (texelFetch(depth, ivec2(gl_FragCoord.xy / size * small), 0).r < gl_FragCoord.z - .0035) a *= ${THROUGH.toFixed(2)}; // behind a machine
+  color = vec4(pow(c, vec3(1. / 2.2)) * a, a);
 }`;
 
 export async function redline(canvas) {
@@ -137,9 +138,8 @@ export async function redline(canvas) {
     // the flow shines faintly through the machines, and fully where nothing is in front of it
     gl.bindVertexArray(body); gl.enable(gl.DEPTH_TEST); gl.useProgram(flow.p); gl.uniformMatrix4fv(flow.u('view'), false, m); gl.uniform1f(flow.u('t'), t); gl.uniform3f(flow.u('eye'), ...eye); gl.uniform3f(flow.u('key'), ...key.map((v) => v / l));
     const pipes = plant.pipes, from = (count - pipes) * 4;
-    gl.colorMask(false, false, false, false); gl.uniform1f(flow.u('strength'), 1); gl.drawElements(gl.TRIANGLES, pipes, gl.UNSIGNED_INT, from); gl.colorMask(true, true, true, true);
-    gl.enable(gl.BLEND); gl.depthFunc(gl.EQUAL); gl.uniform1f(flow.u('strength'), THROUGH); gl.drawElements(gl.TRIANGLES, pipes, gl.UNSIGNED_INT, from); gl.disable(gl.BLEND); gl.depthFunc(gl.LEQUAL);
-    gl.useProgram(surface.p); gl.colorMask(false, false, false, false); gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_INT, 0); gl.colorMask(true, true, true, true);
-    gl.enable(gl.BLEND); gl.useProgram(flow.p); gl.uniform1f(flow.u('strength'), 1); gl.drawElements(gl.TRIANGLES, pipes, gl.UNSIGNED_INT, from);
+    gl.activeTexture(gl.TEXTURE1); gl.uniform1i(flow.u('depth'), 1); gl.uniform2f(flow.u('size'), w, h); gl.uniform2f(flow.u('small'), lw, lh);
+    gl.colorMask(false, false, false, false); gl.drawElements(gl.TRIANGLES, pipes, gl.UNSIGNED_INT, from); gl.colorMask(true, true, true, true);
+    gl.enable(gl.BLEND); gl.drawElements(gl.TRIANGLES, pipes, gl.UNSIGNED_INT, from);
   };
 }

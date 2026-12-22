@@ -19,7 +19,7 @@ for (let y = REAR + .045; LEVELS.length < 36; y += ABOVE[0] + (ABOVE[1] - ABOVE[
 const top = (x) => .16 + 1.0 * Math.max(0, 1 - ((x - .35) / 3.6) ** 2) ** .8; // the ball glides over this
 
 const FRAGMENT = `
-uniform sampler2D air, car; uniform vec4 view, ball; uniform vec2 size; uniform float t, thin, levels[36];
+uniform sampler2D air, car; uniform vec4 view, ball, place; uniform vec2 size; uniform float t, thin, levels[36];
 out vec4 color;
 const vec3 ORANGE = vec3(1., .565, .25);
 vec2 field(vec2 p) { // amount of air below this point, and how long it has been on its way. Smoothed over 16 points
@@ -37,9 +37,8 @@ vec2 flow(vec2 p) {
 float hash(float n) { return fract(sin(n * 127.1) * 43758.5453); }
 void main() {
   vec2 uv = gl_FragCoord.xy / size, p = view.xy + uv * view.zw; float px = view.z / size.x; vec3 c = vec3(0.);
+  vec2 f = flow(p); float v = length(vec2(dFdx(f.x), dFdy(f.x))) / px; // the closer the lines, the faster the air
   if (p.y > 0.) {
-    const float e = .022; vec2 f = flow(p);
-    float v = length(vec2(flow(p + vec2(e, 0.)).x - flow(p - vec2(e, 0.)).x, flow(p + vec2(0., e)).x - flow(p - vec2(0., min(e, p.y))).x) / vec2(2. * e, e + min(e, p.y)));
     float far = 1e3, id = 0.; for (int i = 0; i < 36; i++) { float d = abs(f.x - levels[i]); if (d < far) { far = d; id = float(i); } }
     float line = 1. - smoothstep(thin * .5 - .5, thin * .5 + .6, far / max(v * px, 1e-5));
     float run = fract((f.y - t * ${WIND.toFixed(2)}) / ${STREAK.toFixed(2)} + hash(id)), glow = pow(run, 3.) * smoothstep(1., .97, run), hot = smoothstep(${FAST[0].toFixed(2)}, ${FAST[1].toFixed(2)}, v);
@@ -51,7 +50,7 @@ void main() {
   float r = length(p - ball.xy) - ball.z; vec2 n = (p - ball.xy) / ball.z;
   c = mix(c, vec3(.035 + .10 * smoothstep(1.1, 0., length(n - vec2(-.35, .5)))), 1. - smoothstep(-px, px, r));
   c += vec3(.92) * (1. - smoothstep(thin * px * .5, thin * px * .5 + px, abs(r + px)));
-  vec4 k = texture(car, vec2(uv.x, 1. - uv.y)); color = vec4(c * (1. - k.a) + k.rgb, 1.);
+  vec2 at = (p - place.xy) / place.zw; vec4 k = texture(car, vec2(at.x, 1. - at.y)); if (at.x < 0. || at.y < 0. || at.x > 1. || at.y > 1.) k = vec4(0.); color = vec4(c * (1. - k.a) + k.rgb, 1.);
 }`;
 
 export async function loadAir(url) { // the file is stored column by column, because that packs smaller
@@ -73,7 +72,7 @@ export async function windtunnel(canvas) {
 
   return (t, since, mouse) => {
     const [W, H] = fit(gl, 2), dt = Math.min(.05, Math.max(0, t - last)), wide = canvas.clientWidth > 600; last = t;
-    const w = wide ? 9.7 : 7.6, h = w * H / W, view = [wide ? -4.85 : -3.9, -h * (wide ? .17 : .1), w, h], dpr = W / canvas.clientWidth, thin = Math.max(1.25, dpr * 1.25), s = W / w;
+    const w = wide ? 9.7 : 7.6, h = w * H / W, view = [wide ? -5.5 : -3.9, -h * (wide ? .17 : .1), w, h], dpr = W / canvas.clientWidth, thin = Math.max(1.25, dpr * 1.25), s = W / w;
 
     // the ball follows the mouse, or drifts on from where it was, and never touches the car
     let to; if (mouse) { to = [view[0] + mouse.x / canvas.clientWidth * w, view[1] + (1 - mouse.y / canvas.clientHeight) * h]; ball.grip = 1; }
@@ -81,10 +80,12 @@ export async function windtunnel(canvas) {
     to[1] = Math.max(to[1], top(to[0]) + BALL);
     const e = dt ? 1 - Math.exp(-dt * (mouse ? 11 : .9)) : mouse ? 1 : 0; ball.x += (to[0] - ball.x) * e; ball.y += (to[1] - ball.y) * e;
 
-    if (sheet.width !== W || sheet.height !== H) { sheet.width = W; sheet.height = H; } else pen.clearRect(0, 0, W, H);
-    paintCar(pen, 'formel', (x) => (x - view[0]) * s, (y) => H - (y - view[1]) * s, s, thin, t * WIND);
+    // the car, on a sheet that is just big enough for it
+    const cw = Math.ceil(5.9 * s), ch = Math.ceil(1.15 * s), place = [Math.round((-3.15 - view[0]) * s) / s + view[0], Math.round((-.05 - view[1]) * s) / s + view[1], cw / s, ch / s];
+    if (sheet.width !== cw || sheet.height !== ch) { sheet.width = cw; sheet.height = ch; } else pen.clearRect(0, 0, cw, ch);
+    paintCar(pen, 'formel', (x) => (x - place[0]) * s, (y) => ch - (y - place[1]) * s, s, thin, t * WIND);
     gl.activeTexture(gl.TEXTURE1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, sheet);
-    gl.uniform4f(u('view'), ...view); gl.uniform4f(u('ball'), ball.x, ball.y, BALL, 1); gl.uniform2f(u('size'), W, H); gl.uniform1f(u('t'), t); gl.uniform1f(u('thin'), thin);
+    gl.uniform4f(u('view'), ...view); gl.uniform4f(u('place'), ...place); gl.uniform4f(u('ball'), ball.x, ball.y, BALL, 1); gl.uniform2f(u('size'), W, H); gl.uniform1f(u('t'), t); gl.uniform1f(u('thin'), thin);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
 }

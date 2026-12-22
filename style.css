@@ -52,7 +52,7 @@ footer svg{width:1.05rem;height:1.05rem;flex:none}
 .stage canvas.held{cursor:grabbing}
 .stage canvas:not([data-for=livesky]){-webkit-mask-image:linear-gradient(to right,transparent 2%,#000 17%,#000 94%,transparent),linear-gradient(transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(to right,transparent 2%,#000 17%,#000 94%,transparent),linear-gradient(transparent,#000 9%,#000 91%,transparent)}
 @media(min-width:821px){
-  .stage canvas[data-for=windtunnel]{-webkit-mask-image:linear-gradient(to right,transparent 7%,#000 34%,#000 90%,transparent),linear-gradient(transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(to right,transparent 7%,#000 34%,#000 90%,transparent),linear-gradient(transparent,#000 9%,#000 91%,transparent)}
+  .stage canvas[data-for=windtunnel]{-webkit-mask-image:linear-gradient(to right,transparent 8%,#000 25%,#000 92%,transparent),linear-gradient(transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(to right,transparent 8%,#000 25%,#000 92%,transparent),linear-gradient(transparent,#000 9%,#000 91%,transparent)}
   .stage canvas[data-for=redline]{-webkit-mask-image:linear-gradient(to right,transparent 5%,#000 17%,#000 94%,transparent),linear-gradient(transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(to right,transparent 5%,#000 17%,#000 94%,transparent),linear-gradient(transparent,#000 9%,#000 91%,transparent)}
 }
 
