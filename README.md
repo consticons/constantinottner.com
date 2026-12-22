@@ -15,7 +15,7 @@ LiveSky links to the Chrome Web Store. The wind tunnel is not online yet.
 ## Changing the homepage animations
 
 Every animation is one file: `scenes/windtunnel.js`, `scenes/livesky.js`, `scenes/redline.js`, `scenes/postflight.js`. The values to play with (speed, length of the streams, size of the rings, height and number of towers) are at the top of the file under "the knobs".
-Each scene is called with the time, the seconds since it was opened, and the mouse position on the picture (or `null`). In the wind tunnel the mouse pulls the lines like strings, LiveSky moves its frame with it, Redline turns and zooms, Postflight turns and lifts its blocks.
+Each scene is called with the time, the seconds since it was opened, and the mouse position on the picture (or `null`). In the wind tunnel the mouse holds a round body that nobody sees and the air flows around it, LiveSky moves its frame with it, Redline turns and zooms, Postflight turns and lifts its blocks.
 `scenes/plant.bin` holds the 3D plant (taken from the Redline page), with the way of the water for every pipe. `scenes/air-formel.bin` holds the solved air around the Formula car, `scenes/cars.js` the shapes of the cars.
 
 ## Updating a project
