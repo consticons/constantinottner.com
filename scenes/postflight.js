@@ -107,7 +107,7 @@ export async function postflight(canvas) {
     const near = 1 - between(4.3, 6.4) + ease(part('back')) - between(STORY.white[0], STORY.white[1] - .3) + between(STORY.rest[0] + .3, LENGTH);
     const az = (facing[0] + 4 + away * 78 + drift * 80 + hold.a - hold.x * 13) / 57.2958, el = clamp(facing[1] - 1 - away * 6 + hold.b + hold.y * 10, -80, 80) / 57.2958;
     const f = [Math.cos(el) * Math.sin(az), Math.sin(el), Math.cos(el) * Math.cos(az)], r = [Math.cos(az), 0, -Math.sin(az)], u = [f[1] * r[2] - f[2] * r[1], f[2] * r[0] - f[0] * r[2], f[0] * r[1] - f[1] * r[0]];
-    const far = 40, dot = (p, q) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2], tall = wide ? 10.6 : 9.9, sy = 2 * far / tall * mix(1, CLOSE, near), sx = sy * H / W, ox = wide ? .04 : 0, n = 30, z = 50;
+    const far = 40, dot = (p, q) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2], tall = wide ? 11.8 : 11, sy = 2 * far / tall * mix(1, CLOSE, near), sx = sy * H / W, ox = wide ? .04 : 0, n = 30, z = 50;
     const A = [...r, 0], B = [...u, 0], C = [...f, -far], view = []; for (let i = 0; i < 4; i++) view.push(A[i] * sx - C[i] * ox, B[i] * sy, -C[i] * (z + n) / (z - n) - (i === 3 ? 2 * z * n / (z - n) : 0), -C[i]);
     const eye = f.map((v) => v * far), q = az - .85, key = [Math.sin(q) * .60, .66, Math.cos(q) * .66], l = Math.hypot(...key); key.forEach((v, i) => { key[i] = v / l; });
 

@@ -2,6 +2,7 @@
 // The mouse holds a round body that nobody sees. You only see what the air does around it, right up to the car.
 // The flow around the car is solved beforehand (air-formel.bin). The answer to the moving body is solved here, for every picture:
 // the air goes around the body, around the car and along the road at the same time.
+// Every line is smoke that remembers where it came from. So nothing jumps: a line is pushed away, and the wind carries the bend off.
 import { context, program, fit } from './gl.js';
 import { paintCar, CARS } from './cars.js';
 
@@ -13,6 +14,9 @@ const STREAK = 4.2;         // one light every ... metres
 const REST = .27;           // brightness of the lines between two lights
 const BODY = .36;           // size of the body in the mouse, in metres
 const SPACE = .05;          // how close it may come to the car
+const GROW = .55;           // seconds until it is there, and until it is gone again
+const QUICK = 3.6;          // it follows the mouse with at most this speed, in metres per second
+const MEMORY = [.42, .09];  // how long the air remembers, in seconds: far from the body, and close to it
 const FAST = [1.2, 1.75];   // from which speed the air turns orange (1 is the wind), and when it is fully orange
 
 const FLOOR = .2, REAR = .72; // how much air passes under the car, and under the car and the wing together
@@ -22,6 +26,7 @@ for (let y = REAR + .045; LEVELS.length < 38; y += ABOVE[0] + (ABOVE[1] - ABOVE[
 // the outline of the car in short pieces: x, height, length
 const PIECES = [-.921,.121,.142,-1.057,.159,.142,-1.196,.187,.142,-1.335,.194,.138,-1.462,.166,.126,-1.59,.14,.142,-1.732,.14,.142,-1.874,.14,.142,-2,.171,.128,-2.127,.202,.142,-2.269,.201,.142,-2.41,.194,.14,-2.546,.165,.142,-2.684,.134,.142,-2.825,.126,.142,-2.93,.153,.089,-2.895,.184,.14,-2.755,.19,.142,-2.647,.219,.09,-2.586,.284,.092,-2.519,.334,.088,-2.433,.351,.088,-2.347,.367,.088,-2.26,.382,.088,-2.173,.397,.088,-2.099,.428,.077,-2.053,.491,.088,-2.011,.568,.088,-1.952,.632,.088,-1.879,.68,.088,-1.797,.709,.088,-1.711,.717,.088,-1.625,.704,.088,-1.544,.671,.088,-1.474,.619,.088,-1.415,.556,.086,-1.344,.527,.088,-1.257,.538,.088,-1.17,.548,.088,-1.083,.557,.088,-.995,.566,.088,-.908,.575,.088,-.82,.584,.088,-.733,.593,.088,-.645,.601,.088,-.558,.609,.088,-.47,.616,.088,-.388,.597,.087,-.308,.567,.087,-.222,.565,.088,-.143,.594,.085,-.095,.66,.087,-.07,.744,.088,-.023,.811,.086,.055,.843,.087,.133,.824,.086,.199,.816,.072,.248,.874,.088,.303,.936,.086,.384,.958,.087,.47,.946,.088,.553,.919,.088,.637,.892,.088,.72,.864,.088,.803,.834,.088,.886,.804,.088,.968,.773,.088,1.049,.74,.088,1.13,.706,.088,1.211,.671,.088,1.292,.638,.088,1.374,.604,.088,1.455,.572,.088,1.537,.557,.081,1.618,.573,.087,1.702,.592,.088,1.789,.584,.087,1.868,.551,.087,1.934,.495,.088,2.002,.448,.083,2.085,.428,.088,2.144,.389,.073,2.117,.343,.088,2.041,.305,.084,1.983,.214,.14,1.89,.141,.137,1.752,.133,.142,1.61,.133,.142,1.475,.146,.13,1.342,.146,.142,1.203,.121,.142,1.062,.11,.142,.92,.109,.142,.778,.107,.142,.637,.107,.142,.495,.107,.142,.353,.106,.142,.211,.105,.142,.069,.105,.142,-.073,.104,.142,-.214,.103,.142,-.356,.103,.142,-.498,.103,.142,-.64,.101,.142,-.782,.101,.142,1.974,.765,.07,1.963,.799,.065,2.024,.823,.076,2.099,.824,.075,2.173,.835,.075,2.244,.861,.075,2.309,.898,.076,2.372,.94,.076,2.434,.983,.075,2.471,.977,.056,2.448,.925,.076,2.389,.877,.076,2.329,.832,.076,2.265,.793,.075,2.195,.766,.075,2.121,.754,.075,2.045,.753,.076], N = PIECES.length / 3;
 
+const GX = 448, GY = 280; // the grid of the smoke
 const AIR = `
 uniform sampler2D air; uniform vec4 body; // x, height, size
 vec4 soft(sampler2D s, vec2 q, vec2 n) { // reads a picture smoothly over 16 points
@@ -31,30 +36,60 @@ vec4 soft(sampler2D s, vec2 q, vec2 n) { // reads a picture smoothly over 16 poi
   return g0.y * (g0.x * texture(s, h0) + g1.x * texture(s, vec2(h1.x, h0.y))) + g1.y * (g0.x * texture(s, vec2(h0.x, h1.y)) + g1.x * texture(s, h1));
 }
 vec2 wind(vec2 p) { vec2 f = soft(air, vec2((p.x + 6.4) / 12.8, max(p.y, .01) / 5.6), vec2(640., 320.)).rg; return vec2(f.x + p.y, clamp(f.y, -4., 9.) + p.x); }
-vec2 inside(vec2 p) { vec2 d = p - body.xy; return body.xy + d * body.z * body.z / max(dot(d, d), body.z * body.z * .5); } // the mirror point in the round body
+vec2 inside(vec2 p) { vec2 d = p - body.xy; return body.xy + d * body.z * body.z / max(dot(d, d), max(body.z * body.z, 1e-9)); } // the mirror point in the round body
 `;
 // first step, small: what the car and the road answer to the body
 const ANSWER = `${AIR}
 uniform vec4 piece[${N}]; uniform vec4 frame; out vec4 color; in vec2 at;
 float car(vec2 p) { float s = 0.; for (int i = 0; i < ${N}; i++) { vec2 a = p - piece[i].xy, b = vec2(a.x, p.y + piece[i].y); s += piece[i].w * log((dot(a, a) + 4e-4) / (dot(b, b) + 4e-4)); } return s; }
 void main() { vec2 p = frame.xy + at * frame.zw, m = inside(vec2(p.x, -p.y)); color = vec4(car(p) + wind(m).x + car(m) - wind(body.xy).x - car(body.xy), 0., 0., 1.); }`;
-// second step: the lines
-const FRAGMENT = `${AIR}
-uniform sampler2D car, answer; uniform vec4 view, place, frame; uniform vec2 size; uniform float t, thin, levels[38];
+const FULL = `
+uniform sampler2D answer; uniform vec4 frame;
+float full(vec2 p) { return wind(p).x + soft(answer, (p - frame.xy) / frame.zw, vec2(256., 160.)).r; }
+float flow(vec2 p) { vec2 m = inside(p); return full(p) - full(m) + full(body.xy); }
+`;
+// second step: the whole flow of this moment, as a picture
+const FLOW = `${AIR}${FULL}
+out vec4 color; in vec2 at;
+void main() { vec2 p = frame.xy + at * frame.zw; color = vec4(flow(p) - p.y, 0., 0., 1.); }`;
+// third step: the smoke moves with the air. Kept is only how far it still is from the lines of a calm flow
+const SMOKE = `
+uniform sampler2D now, before, smoke; uniform vec4 frame, body; uniform float step_, dt; out vec4 color; in vec2 at;
+const vec2 G = vec2(${GX}., ${GY}.);
+float sharp(sampler2D s, vec2 q) { // reads between the points without blurring
+  q = q * G - .5; vec2 f = fract(q); q -= f; q += .5; vec2 a = f * (-.5 + f * (1. - .5 * f)), b = 1. + f * f * (-2.5 + 1.5 * f), c = f * (.5 + f * (2. - 1.5 * f)), d = f * f * (-.5 + .5 * f), m = b + c, x0 = (q - 1.) / G, x1 = (q + c / m) / G, x2 = (q + 2.) / G;
+  return (texture(s, vec2(x0.x, x0.y)).r * a.x + texture(s, vec2(x1.x, x0.y)).r * m.x + texture(s, vec2(x2.x, x0.y)).r * d.x) * a.y + (texture(s, vec2(x0.x, x1.y)).r * a.x + texture(s, vec2(x1.x, x1.y)).r * m.x + texture(s, vec2(x2.x, x1.y)).r * d.x) * m.y + (texture(s, vec2(x0.x, x2.y)).r * a.x + texture(s, vec2(x1.x, x2.y)).r * m.x + texture(s, vec2(x2.x, x2.y)).r * d.x) * d.y;
+}
+float round_(sampler2D s, vec2 q) { // reads softly: small creases in the smoke even out, like in real air
+  vec2 e = 1.1 / G; return (texture(s, q + vec2(e.x, 0.)).r + texture(s, q - vec2(e.x, 0.)).r + texture(s, q + vec2(0., e.y)).r + texture(s, q - vec2(0., e.y)).r) * .125 + texture(s, q).r * .5;
+}
+vec2 speed(vec2 p) {
+  if (length(p - body.xy) < body.z) return vec2(0.); vec2 q = (p - frame.xy) / frame.zw, e = vec2(1.2) / G, w = e * frame.zw * 2.;
+  return clamp(vec2(1. + (texture(now, q + vec2(0., e.y)).r - texture(now, q - vec2(0., e.y)).r) / w.y, (texture(now, q - vec2(e.x, 0.)).r - texture(now, q + vec2(e.x, 0.)).r) / w.x), -4., 4.);
+}
+void main() {
+  vec2 p = frame.xy + at * frame.zw, b = p - step_ * speed(p - .5 * step_ * speed(p)); b.y = max(b.y, 0.); vec2 q = (b - frame.xy) / frame.zw;
+  float d = sharp(before, q) + b.y + round_(smoke, q) - texelFetch(now, ivec2(gl_FragCoord.xy), 0).r - p.y;
+  d *= smoothstep(.0, .10, at.x) * step(0., p.y); // calm smoke comes in from the left
+  float close = smoothstep(.45, .0, length(p - body.xy) - body.z);
+  color = vec4(clamp(d, -1.5, 1.5) * exp(-dt / mix(${MEMORY[0].toFixed(2)}, ${MEMORY[1].toFixed(2)}, close)), 0., 0., 1.);
+}`;
+// last step: the lines
+const FRAGMENT = `${AIR}${FULL}
+uniform sampler2D car, smoke; uniform vec4 view, place; uniform vec2 size; uniform float t, thin, levels[38];
 out vec4 color;
 const vec3 ORANGE = vec3(1., .565, .25);
 float hash(float n) { return fract(sin(n * 127.1) * 43758.5453); }
-float full(vec2 p) { return wind(p).x + soft(answer, (p - frame.xy) / frame.zw, vec2(GX, GY)).r; }
 float edge(vec2 a, float x) { float q = clamp((x - a.x) / (5.2 - a.x), 0., 1.); return mix(a.y, ${FLOOR.toFixed(2)}, .75 * q * q * (3. - 2. * q) + .25 * q); }
 void main() {
   vec2 uv = gl_FragCoord.xy / size, p = view.xy + uv * view.zw; float px = view.z / size.x; vec3 c = vec3(0.);
-  float f = full(p) - full(inside(p)) + full(body.xy), way = wind(p).y;
-  float rough = fwidth(way) / px, v = length(vec2(dFdx(f), dFdy(f))) / px; // the closer the lines, the faster the air
+  float calm = flow(p), f = calm + soft(smoke, (p - frame.xy) / frame.zw, vec2(${GX}., ${GY}.)).r, way = wind(p).y;
+  float along = abs(dot(normalize(vec2(dFdx(f), dFdy(f)) + 1e-9), normalize(p - body.xy + 1e-6))), rough = fwidth(way) / px, wide = length(vec2(dFdx(f), dFdy(f))) / px, v = length(vec2(dFdx(calm), dFdy(calm))) / px; // the speed of the air
   if (p.y > 0.) {
     float far = 1e3, id = 0.; for (int i = 0; i < 38; i++) { float d = abs(f - levels[i]); if (d < far) { far = d; id = float(i); } }
-    float line = 1. - smoothstep(thin * .5 - .5, thin * .5 + .6, far / max(v * px, 1e-5));
+    float line = 1. - smoothstep(thin * .5 - .5, thin * .5 + .6, far / max(wide * px, 1e-5));
     float run = fract((way - t * ${WIND.toFixed(2)}) / ${STREAK.toFixed(2)} + hash(id)), glow = pow(run, 3.) * smoothstep(1., .965, run) * smoothstep(6., 3., rough), hot = smoothstep(${FAST[0].toFixed(2)}, ${FAST[1].toFixed(2)}, v);
-    c = mix(vec3(.80, .83, .88), ORANGE, hot) * line * (${REST.toFixed(2)} + .72 * glow + .6 * hot) * mix(.35, 1., smoothstep(0., .7, v)) * smoothstep(0., 2. * px, length(p - body.xy) - body.z)
+    c = mix(vec3(.80, .83, .88), ORANGE, hot) * line * (${REST.toFixed(2)} + .72 * glow + .6 * hot) * mix(.35, 1., smoothstep(0., .7, v)) * (body.z > .004 ? smoothstep(0., mix(.16, 2. * px, smoothstep(.55, .9, along)), length(p - body.xy) - body.z) : 1.) // a line that hits the body fades into it
       * (p.x > 1.9 ? 1. - smoothstep(.01, .035, min(edge(vec2(1.95, .55), p.x) - p.y, p.y - edge(vec2(1.2, .125), p.x))) : 1.); // still air behind the car
   } else { // the road runs past underneath
     c = vec3(.55) * (1. - smoothstep(0., px * 1.2, abs(p.y + px) - thin * px * .5));
@@ -62,7 +97,7 @@ void main() {
   }
   vec2 at = (p - place.xy) / place.zw; vec4 k = texture(car, vec2(at.x, 1. - at.y)); if (at.x < 0. || at.y < 0. || at.x > 1. || at.y > 1.) k = vec4(0.);
   color = vec4(c * (1. - k.a) + k.rgb, 1.);
-}`.replace('GX', '256.').replace('GY', '160.');
+}`;
 
 export async function loadAir(url) { // the file is stored column by column, because that packs smaller
   const rows = 640 * 320, file = await fetch(url), raw = new Uint8Array(await new Response(file.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()), out = new Uint8Array(rows * 4);
@@ -83,6 +118,7 @@ function answers(air) {
   const car = (x, y) => { let s = 0; for (let j = 0; j < N; j++) { const a = (x - X[j]) ** 2; s += push[j] * L[j] * .5 * Math.log((a + (y - Y[j]) ** 2 + 4e-4) / (a + (y + Y[j]) ** 2 + 4e-4)); } return s; };
   return (cx, cy, R, rounds) => {
     const near = (x, y) => { const dx = x - cx, dy = y - cy, k = R * R / Math.max(dx * dx + dy * dy, R * R); return [cx + dx * k, cy + dy * k]; }, one = (p) => wind(p[0], p[1]) + car(p[0], p[1]);
+    if (R < .004) { push.fill(0); return push; }
     for (let n = 0; n < rounds; n++) {
       const e = one([cx, cy]), road = (x, y) => one(near(x, -y)) - e, all = (p) => one(p) + road(p[0], p[1]), mid = all([cx, cy]);
       for (let i = 0; i < N; i++) leak[i] = road(X[i], Y[i]) - all(near(X[i], Y[i])) + mid;
@@ -104,32 +140,46 @@ function free(x, y, R) {
 
 export async function windtunnel(canvas) {
   const gl = context(canvas), air = await loadAir('/scenes/air-formel.bin'), flat = (more) => `void main() { vec2 q = vec2(gl_VertexID % 2, gl_VertexID / 2) * 2.; ${more} gl_Position = vec4(q * 2. - 1., 0., 1.); }`;
-  const lines = program(gl, flat(''), FRAGMENT), answer = program(gl, 'out vec2 at;\n' + flat('at = q;'), ANSWER), small = !!gl.getExtension('EXT_color_buffer_float') || !!gl.getExtension('EXT_color_buffer_half_float');
-  const sheets = ['air', 'car', 'answer'].map((_, i) => { gl.activeTexture(gl.TEXTURE0 + i); const x = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, x); for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); return x; });
-  gl.activeTexture(gl.TEXTURE0); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG16F, 640, 320, 0, gl.RG, gl.HALF_FLOAT, air);
-  gl.activeTexture(gl.TEXTURE2); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, 256, 160, 0, gl.RGBA, gl.HALF_FLOAT, null);
-  const target = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, target); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, sheets[2], 0); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-  gl.useProgram(lines.p); ['air', 'car', 'answer'].forEach((n, i) => gl.uniform1i(lines.u(n), i)); gl.uniform1fv(lines.u('levels'), LEVELS); gl.useProgram(answer.p); gl.uniform1i(answer.u('air'), 0); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
-  const solve = answers(air), sheet = document.createElement('canvas'), pen = sheet.getContext('2d'), pieces = new Float32Array(N * 4), body = { x: -.6, y: 1.9, grip: 0, clock: 0 }; let last = 0, first = true;
+  const lines = program(gl, flat(''), FRAGMENT), [answer, flow, smoke] = [ANSWER, FLOW, SMOKE].map((f) => program(gl, 'out vec2 at;\n' + flat('at = q;'), f)), able = !!gl.getExtension('EXT_color_buffer_float') || !!gl.getExtension('EXT_color_buffer_half_float');
+  const sheets = Array.from({ length: 7 }, () => { const x = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, x); for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); return x; });
+  let [airT, carT, answerT, now, before, puff, puffBefore] = sheets; const on = (unit, x) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, x); };
+  on(0, airT); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG16F, 640, 320, 0, gl.RG, gl.HALF_FLOAT, air);
+  const target = gl.createFramebuffer(), room = (x, w, h) => { on(2, x); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, w, h, 0, gl.RGBA, gl.HALF_FLOAT, null); }; room(answerT, 256, 160); for (const x of [now, before, puff, puffBefore]) room(x, GX, GY);
+  // draws one of the small pictures: the texture goes in, nothing else changes
+  const draw = (x, w, h) => { gl.bindFramebuffer(gl.FRAMEBUFFER, target); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, x, 0); gl.viewport(0, 0, w, h); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.bindFramebuffer(gl.FRAMEBUFFER, null); };
+  for (const [q, names] of [[lines, ['air', 'car', 'answer', 'smoke']], [answer, ['air']], [flow, ['air', '', 'answer']], [smoke, ['now', 'before', 'smoke']]]) { gl.useProgram(q.p); names.forEach((n, i) => n && gl.uniform1i(q.u(n), i)); }
+  gl.useProgram(lines.p); gl.uniform1fv(lines.u('levels'), LEVELS); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+  const solve = answers(air), sheet = document.createElement('canvas'), pen = sheet.getContext('2d'), pieces = new Float32Array(N * 4), body = { x: 0, y: 2, vx: 0, vy: 0, there: 0 }; let last = 0, fresh = 2, still = 9, shape = '';
 
   return (t, since, mouse) => {
     const [W, H] = fit(gl, 2), dt = Math.min(.05, Math.max(0, t - last)), wide = canvas.clientWidth > 600; last = t;
     const w = wide ? 9.7 : 7.6, h = w * H / W, view = [wide ? -5.5 : -3.9, -h * (wide ? .17 : .1), w, h], dpr = W / canvas.clientWidth, thin = Math.max(1.25, dpr * 1.25), s = W / w, R = BODY + SPACE;
 
-    // the body follows the mouse. Without the mouse it drifts on over the car from where it was
-    let to; if (mouse) { to = [view[0] + mouse.x / canvas.clientWidth * w, view[1] + (1 - mouse.y / canvas.clientHeight) * h]; body.grip = 1; }
-    else { if (body.grip > .5) body.clock = 0; body.grip = Math.max(0, body.grip - dt * .8); body.clock += dt; to = [-.3 + 2.5 * Math.sin(body.clock * .26 - .3), 1.75 + .5 * Math.sin(body.clock * .41)]; }
-    to = free(to[0], to[1], R); const e = dt ? 1 - Math.exp(-dt * (mouse ? 13 : .9)) : mouse || first ? 1 : 0;
-    [body.x, body.y] = free(body.x + (to[0] - body.x) * e, body.y + (to[1] - body.y) * e, R);
-    const push = solve(body.x, body.y, BODY, first ? 14 : 3), place4 = [body.x, body.y, BODY, 0], frame = [view[0] - .15, -.15, w + .3, h + view[1] + .3]; first = false;
-    for (let i = 0; i < N; i++) { pieces[i * 4] = PIECES[i * 3]; pieces[i * 4 + 1] = PIECES[i * 3 + 1]; pieces[i * 4 + 3] = push[i] * PIECES[i * 3 + 2] * .5; }
+    // the body comes with the mouse, right where it is, and goes with it. Without the mouse there is only the car
+    const at = mouse && [view[0] + mouse.x / canvas.clientWidth * w, view[1] + (1 - mouse.y / canvas.clientHeight) * h], old = [body.x, body.y];
+    if (at && !body.there) { [body.x, body.y] = free(at[0], at[1], R); old[0] = body.x; old[1] = body.y; body.vx = body.vy = 0; }
+    body.there = Math.max(0, Math.min(1, body.there + (at ? dt : -dt) / GROW));
+    if (at && dt) { // it is pulled like on a soft spring
+      const to = free(at[0], at[1], R), n = 4; for (let i = 0; i < n; i++) { const q = dt / n; body.vx += ((to[0] - body.x) * 210 - body.vx * 29) * q; body.vy += ((to[1] - body.y) * 210 - body.vy * 29) * q; const v = Math.hypot(body.vx, body.vy); if (v > QUICK) { body.vx *= QUICK / v; body.vy *= QUICK / v; } body.x += body.vx * q; body.y += body.vy * q; }
+    } else { const q = Math.exp(-dt * 9); body.vx *= q; body.vy *= q; body.x += body.vx * dt; body.y += body.vy * dt; }
+    [body.x, body.y] = free(body.x, body.y, R); if (dt) { body.vx = (body.x - old[0]) / dt; body.vy = (body.y - old[1]) / dt; }
+    const size = BODY * body.there * body.there * (3 - 2 * body.there), place4 = [body.x, body.y, size, 0], frame = [view[0] - .15, -.15, w + .3, h + view[1] + .3];
+    still = size > 0 ? 0 : still + dt; const busy = still < 9, pushed = solve(body.x, body.y, size, 3);
+    for (let i = 0; i < N; i++) { pieces[i * 4] = PIECES[i * 3]; pieces[i * 4 + 1] = PIECES[i * 3 + 1]; pieces[i * 4 + 3] = pushed[i] * PIECES[i * 3 + 2] * .5; }
 
     // the car, on a sheet that is just big enough for it
     const cw = Math.ceil(5.9 * s), ch = Math.ceil(1.15 * s), place = [Math.round((-3.15 - view[0]) * s) / s + view[0], Math.round((-.05 - view[1]) * s) / s + view[1], cw / s, ch / s];
     if (sheet.width !== cw || sheet.height !== ch) { sheet.width = cw; sheet.height = ch; } else pen.clearRect(0, 0, cw, ch);
     paintCar(pen, 'formel', (x) => (x - place[0]) * s, (y) => ch - (y - place[1]) * s, s, thin, t * WIND);
-    gl.activeTexture(gl.TEXTURE1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, sheet);
-    if (small) { gl.bindFramebuffer(gl.FRAMEBUFFER, target); gl.viewport(0, 0, 256, 160); gl.useProgram(answer.p); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, null); gl.uniform4f(answer.u('body'), ...place4); gl.uniform4f(answer.u('frame'), ...frame); gl.uniform4fv(answer.u('piece'), pieces); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.bindTexture(gl.TEXTURE_2D, sheets[2]); gl.viewport(0, 0, W, H); }
+    if (shape !== frame.join()) { shape = frame.join(); fresh = 2; } // another window: start with calm air
+    on(0, airT); on(1, null); on(2, null); on(3, null);
+    if (able && (busy || fresh)) {
+      const common = (q) => { gl.useProgram(q.p); gl.uniform4f(q.u('body'), ...place4); gl.uniform4f(q.u('frame'), ...frame); };
+      common(answer); gl.uniform4fv(answer.u('piece'), pieces); draw(answerT, 256, 160);
+      on(2, answerT); [now, before] = [before, now]; common(flow); draw(now, GX, GY);
+      on(0, now); on(1, fresh ? now : before); on(2, puff); common(smoke); gl.uniform1f(smoke.u('step_'), fresh ? 0 : dt * WIND); gl.uniform1f(smoke.u('dt'), fresh ? 99 : dt); draw(puffBefore, GX, GY); [puff, puffBefore] = [puffBefore, puff]; if (fresh) fresh--;
+    }
+    gl.viewport(0, 0, W, H); on(0, airT); on(2, answerT); on(3, puff); on(1, carT); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, sheet);
     gl.useProgram(lines.p); const u = lines.u; gl.uniform4f(u('body'), ...place4); gl.uniform4f(u('frame'), ...frame);
     gl.uniform4f(u('view'), ...view); gl.uniform4f(u('place'), ...place); gl.uniform2f(u('size'), W, H); gl.uniform1f(u('t'), t); gl.uniform1f(u('thin'), thin);
     gl.drawArrays(gl.TRIANGLES, 0, 3);

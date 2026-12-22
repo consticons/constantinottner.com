@@ -13,7 +13,7 @@ const INK = .50;             // brightness of the lines
 const PIXEL = 1.15;          // size of one ink pixel on the screen
 const PAPER = .085;          // how much the surfaces themselves show
 const FINE = [.078, .034];    // parts thinner than this are left out: from far away, and close up (metres)
-const MIRROR = .72;          // the reflection on the floor
+const MIRROR = .40;          // the reflection on the floor
 const THROUGH = .20;         // how much orange shines through the machines
 const ZOOM = [.8, 6];        // furthest and closest
 
@@ -45,7 +45,7 @@ void main() {
 // first step: which way every surface looks. The ink is found from this
 const SURFACE = `
 in vec3 p, n; in float shade, way, height; flat in float small; flat in uint kind; uniform vec3 eye; uniform float flip; out vec4 color;
-void main() { vec3 m = normalize(n); if (dot(m, eye - vec3(p.x, p.y, p.z)) * flip < 0.) m = -m; color = vec4(m * .5 + .5, (flip < 0. ? exp(-height * .34) : 1.) * mix(.55, 1., small)); }`;
+void main() { vec3 m = normalize(n); if (dot(m, eye - vec3(p.x, p.y, p.z)) * flip < 0.) m = -m; color = vec4(m * .5 + .5, (flip < 0. ? exp(-height * .52) : 1.) * mix(.55, 1., small)); }`;
 
 // second step: a line wherever a surface ends or bends sharply
 const DRAW = `
@@ -77,7 +77,7 @@ void main() {
   vec3 m = normalize(n), e = normalize(eye - p); float k = max(dot(m, key), 0.), rim = pow(1. - max(dot(m, e), 0.), 3.), shine = pow(max(dot(m, normalize(key + e)), 0.), 60.);
   vec3 c = vec3(1., .262, .042) * (.36 + .22 * (.5 + .5 * m.y) + .66 * k) * mix(.6, 1., shade) + vec3(1., .6, .3) * shine * .16;
   float a = clamp(f * 1.15 + rim * .10 * step(.02, f), 0., 1.) ; ivec2 q = ivec2(gl_FragCoord.xy / size * dots); float z = texelFetch(depth, q, 0).r;
-  if (flip < 0.) { if (z < 1. || texelFetch(deep, q, 0).r < gl_FragCoord.z - .0035) discard; a *= ${MIRROR.toFixed(2)} * exp(-height * .34); }
+  if (flip < 0.) { if (z < 1. || texelFetch(deep, q, 0).r < gl_FragCoord.z - .0035) discard; a *= ${MIRROR.toFixed(2)} * exp(-height * .52); }
   else if (z < gl_FragCoord.z - .0035) a *= ${THROUGH.toFixed(2)}; // behind a machine
   color = vec4(pow(c, vec3(1. / 2.2)) * a, a);
 }`;
