@@ -472,9 +472,9 @@ const VS_FULL = GLSL_HEAD + `
 void main(){ vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2); gl_Position=vec4(p*2.-1.,0.,1.); }`;
 
 const GLSL_LBM = `
-uniform sampler2D F0,F1,F2,Geo,Aux,Dye;
+uniform sampler2D F0,F1,F2,Geo,Aux,Dye,Avg;
 uniform ivec2 N; uniform vec2 uInf,uAcc,bC,gVel; uniform float bOm,tau0,cs2,slip,uMag,wCV,wCA,Hr,turb,time,buoy,lee,trig,damp,hr; uniform vec2 gDir;
-uniform int walls, ground, open;
+uniform int walls, ground, open; uniform vec4 far;
 const ivec2 C[9]=ivec2[9](ivec2(0,0),ivec2(1,0),ivec2(0,1),ivec2(-1,0),ivec2(0,-1),ivec2(1,1),ivec2(-1,1),ivec2(-1,-1),ivec2(1,-1));
 const int OP[9]=int[9](0,3,4,1,2,7,8,5,6);
 const float W[9]=float[9](4./9.,1./9.,1./9.,1./9.,1./9.,1./36.,1./36.,1./36.,1./36.);
@@ -502,6 +502,15 @@ float hash(float n){return fract(sin(n)*43758.5453);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float a=i.x+i.y*57.;return mix(mix(hash(a),hash(a+1.),f.x),mix(hash(a+57.),hash(a+58.),f.x),f.y)*2.-1.;}
 vec2 inflow(vec2 p){ if(turb<=0.||uMag<1e-5) return uInf; vec2 d=uInf/uMag; float n=dot(p,vec2(-d.y,d.x)),s=time*uMag; float l=Hr*.35+4.;
   return uInf+turb*uMag*1.7*vec2(vn(vec2(n/l,s/l))+.5*vn(vec2(n/l*2.1+7.,s/l*2.1)),vn(vec2(n/l+31.,s/l+17.))+.5*vn(vec2(n/l*2.1+3.,s/l*2.1+9.))); }
+/* Fernfeld (Straße): das Objekt verdrängt und staut die Luft bis über den Rand des Rechengebiets hinaus. Starres Tempo am Rand wirkt
+   dort wie ein Gebläse, der Druck steigt über den Staudruck. Deshalb steht am Rand die Umströmung aus der Potentialtheorie: Dipol für die
+   Verdrängung (far.x) und Quelle für den Nachlauf (far.y, sitzt bei far.z), beide am Boden gespiegelt; der Druck folgt aus Bernoulli.
+   u ist die ungestörte Anströmung an dieser Stelle. Ergebnis: Dichteabweichung, Geschwindigkeit */
+vec3 rand(ivec2 p,vec2 u){ if(far.x<=0.||uMag<1e-4) return vec3(0.,u);
+  float sx=uInf.x<0.?-1.:1.; vec2 r=vec2((float(p.x)-bC.x)*sx,float(p.y)-far.w),s=vec2(r.x-far.z,r.y); float a=dot(r,r)+far.x,b=dot(s,s)+far.x;
+  vec2 k=-far.x*vec2(r.x*r.x-r.y*r.y,2.*r.x*r.y)/(a*a)+far.y*s/b; k=clamp(k,-.5,.5); float xi=sx>0.?float(p.x):float(N.x-1-p.x);
+  if(xi<16.){ float d=clamp(texelFetch(Avg,clamp(p,ivec2(1),N-2),0).z/(1.5*uMag*uMag),-.5,.95); return vec3(d*1.5*uMag*uMag,u+uMag*vec2((sqrt(max(1.-d-k.y*k.y,.04))-1.)*sx,k.y)); } // Einlass: volle Energie der freien Strömung, der gemittelte Stau davor bremst sie
+  return vec3(-1.5*uMag*uMag*(2.*k.x+dot(k,k)),u+uMag*vec2(k.x*sx,k.y)); }
 void put(float h[9],float dr,vec2 u){ O0=vec4(h[0],h[1],h[2],h[3]);O1=vec4(h[4],h[5],h[6],h[7]);O2=vec4(h[8],dr,u); }
 void main(){
   ivec2 p=ivec2(gl_FragCoord.xy); vec2 g0=texelFetch(Geo,p,0).rg; float h[9];
@@ -514,7 +523,7 @@ void main(){
     if(g0.r<0.){ for(int i=0;i<9;i++)h[i]=eqd(i,0.,gVel); put(h,0.,gVel); return; }
     if(open==1){ vec2 un=texelFetch(F2,p-e,0).zw; for(int i=0;i<9;i++)h[i]=eqd(i,0.,un); put(h,0.,un); return; } // Windstille: Luft darf überall frei hinaus und nachströmen
     if(dot(uInf,vec2(e))>.3*uMag*length(vec2(e))&&uMag>1e-4){ ivec2 q=p-e; O0=texelFetch(F0,q,0);O1=texelFetch(F1,q,0);O2=texelFetch(F2,q,0); return; }
-    for(int i=0;i<9;i++)h[i]=eqd(i,0.,uT); put(h,0.,uT); return; }
+    vec3 a=rand(p,uT); if(far.x>0.&&e.y==1&&e.x==0) a.z=texelFetch(F2,p-e,0).w; for(int i=0;i<9;i++)h[i]=eqd(i,a.x,a.yz); put(h,a.x,a.yz); return; } // oben gibt der Rand den Druck vor, die Luft darf hinaus und herein
   h[0]=texelFetch(F0,p,0).x; h[1]=texelFetch(F0,p-ivec2(1,0),0).y; h[3]=texelFetch(F0,p+ivec2(1,0),0).w;
   if(specB){ h[2]=fi(4,p);h[5]=fi(8,p-ivec2(1,0));h[6]=fi(7,p+ivec2(1,0)); }
   else { h[2]=texelFetch(F0,p-ivec2(0,1),0).z; h[5]=texelFetch(F1,p-ivec2(1,1),0).y; h[6]=texelFetch(F1,p+ivec2(1,-1),0).z; }
@@ -552,7 +561,7 @@ void main(){
   h[1]=.5*(r*u+Mxx-B-D)-W[1]; h[3]=.5*(-r*u+Mxx+B-D)-W[1];
   h[2]=.5*(r*v+Myy-A-D)-W[1]; h[4]=.5*(-r*v+Myy+A-D)-W[1];
   h[5]=.25*(Mxy+A+B+D)-W[5]; h[6]=.25*(-Mxy+A-B+D)-W[5]; h[7]=.25*(Mxy-A-B+D)-W[5]; h[8]=.25*(-Mxy-A+B+D)-W[5];
-  if(sg>0.) for(int i=0;i<9;i++) h[i]+=sg*(eqd(i,0.,uT)-h[i]);
+  if(sg>0.){ vec3 a=rand(p,uT); if(far.x>0.&&ed.w<16.&&min(ed.x,ed.y)>=16.) a.z=v; for(int i=0;i<9;i++) h[i]+=sg*(eqd(i,a.x,a.yz)-h[i]); }
   put(h,r-1.,vec2(u,v));
 }`;
 // Kraft pro Zelle über Impulsaustausch, nur im Kasten um den Körper
@@ -699,8 +708,8 @@ class Flow {
     for (const q in vals) { const u = P.u[q]; if (!u) continue; const v = vals[q]; switch (u.t) { case gl.FLOAT: gl.uniform1f(u.l, v); break; case gl.INT: gl.uniform1i(u.l, v); break; case gl.FLOAT_VEC2: gl.uniform2f(u.l, v[0], v[1]); break; case gl.FLOAT_VEC3: gl.uniform3f(u.l, v[0], v[1], v[2]); break; case gl.FLOAT_VEC4: gl.uniform4f(u.l, v[0], v[1], v[2], v[3]); break; case gl.INT_VEC2: gl.uniform2i(u.l, v[0], v[1]); } }
   }
   draw(f, w, h) { const gl = this.gl; gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.viewport(0, 0, w, h); gl.bindVertexArray(this.vao); gl.drawArrays(gl.TRIANGLES, 0, 3); }
-  vals() { const p = this.p, b = p.body; return { N: [this.nx, this.ny], uInf: p.uInf, uAcc: p.acc, bC: [b.x, b.y], gVel: p.gVel, bOm: b.om, tau0: 3 * p.nu + .5, cs2: p.cs * p.cs, slip: p.slip, uMag: p.uMag, wCV: p.wCV, wCA: p.wCA, lee: p.lee || 0, trig: p.trig || 0, damp: p.damp || 0, Hr: p.Hr, turb: p.turb, time: this.steps, buoy: p.buoy, hr: p.hr || 0, open: p.open ? 1 : 0, gDir: p.gDir, walls: p.walls, ground: p.ground }; }
-  texs() { const [F0, F1, F2] = this.a.list; return { F0, F1, F2, Geo: this.geo.t, Aux: this.aux.t, Dye: this.dy.t }; }
+  vals() { const p = this.p, b = p.body; return { N: [this.nx, this.ny], uInf: p.uInf, uAcc: p.acc, bC: [b.x, b.y], gVel: p.gVel, bOm: b.om, tau0: 3 * p.nu + .5, cs2: p.cs * p.cs, slip: p.slip, uMag: p.uMag, wCV: p.wCV, wCA: p.wCA, lee: p.lee || 0, trig: p.trig || 0, damp: p.damp || 0, Hr: p.Hr, turb: p.turb, time: this.steps, buoy: p.buoy, hr: p.hr || 0, open: p.open ? 1 : 0, gDir: p.gDir, walls: p.walls, ground: p.ground, far: p.far || [0, 0, 0, 0] }; }
+  texs() { const [F0, F1, F2] = this.a.list; return { F0, F1, F2, Geo: this.geo.t, Aux: this.aux.t, Dye: this.dy.t, Avg: this.av.t }; }
   geometry() { const p = this.p, b = p.body, s = this.sdf; this.use('geo', { bC: [b.x, b.y], bTh: b.th, dx: p.dx, fat: p.fat || 0, gY: p.ground ? p.gY : -1e3, hasBody: s ? 1 : 0, sMin: s ? s.min : [0, 0], sMax: s ? s.max : [1, 1] }, { Sdf: this.sdfT || this.pal }); this.draw(this.geo.f, this.nx, this.ny); }
   reset() { // Fluid auf Anströmung setzen
     const gl = this.gl, p = this.p; if (!this.nx) return; this.steps = 0; this.geometry();
@@ -1051,7 +1060,7 @@ class Tunnel {
     const S = this.S, p = this.flow.p, b = this.body, A = this.air = air(S), V = Math.max(this.U, .0005), Cu = this.Cu = Math.max(V, this.Vg || 0, this.free ? 0 : this.uc) / U0; this.dt = this.dx / Cu; const nu = A.mu / A.rho, H = this.Hp = projP(b, this.th, this.dir), L = Math.max(b.box.w, b.box.h);
     p.Hr = Math.max(4, H / this.dx); this.Re = V * L / nu; this.ReH = V * H / nu; const nl = nu / (Cu * this.dx); p.nu = clamp(nl, 1e-4, .16); this.ReSim = V / Cu * L / this.dx / p.nu;
     const hi = smooth(300, 1500, this.ReH), w = S.wake === 'real' ? hi : 0; p.cs = .1 * hi; p.wCV = 0; p.wCA = .3 * w; { const lg = Math.log10(this.Re + 1); p.slip = .72 * smooth(5.1, 5.8, lg + S.rough) * (1 - .4 * S.rough * smooth(5.6, 6.4, lg)); } /* rau: früher turbulent, danach mehr Reibung */ p.turb = S.turb / 100; p.lee = reach(b, this.th, this.dir) / this.dx; p.fat = Math.max(0, .9 - b.thick / this.dx); /* hauchdünne Teile bleiben dicht */ const f = this.flow.steps * U0 / p.Hr; p.trig = (this.tK ?? (this.des.car || this.flowGround ? 0 : 1)) * .25 * (Math.sin(6.2832 * .17 * f) + .5 * Math.sin(6.2832 * .061 * f + 1));
-    if (S.hot) { const w = this.warmth(this.wind()); p.heat = Math.max(1e-9, w.h / (A.rho * A.cp) / Cu); p.hr = A.liquid ? 0 : w.dT / A.T; p.buoy = A.g * this.dt / Cu * (A.liquid ? (2.1e-4 + 4e-6 * w.dT) * w.dT : 1); p.side = S.k3 ? .16 * this.dx / this.des.width : 0; this.dTnow = w.dT; } else p.heat = p.buoy = p.hr = p.side = 0; p.open = S.hot && !this.free && (this.windOff || this.U < .3 * this.uc); p.smoke = S.view.field === 'rauch' ? 1 : 0; p.scalar = p.smoke || S.hot; const hm = this.home, span = this.fall ? hm[2] : hm[3]; p.gap = Math.max(5, span / S.view.nozzles / (this.fall ? 1.5 : 1)); p.wid = Math.max(.8, p.gap * .12); p.dir = this.dir; p.R = this.dir[0] < 0 && !this.free ? Math.min(this.flow.nx - 3, hm[0] + hm[2]) - p.body.x - 1 : p.body.x - Math.max(3, hm[0] - .07 * hm[2]) - 1; p.avgRate = U0 / Math.max(10, p.Hr * (this.fall ? .7 : 3));
+    if (S.hot) { const w = this.warmth(this.wind()); p.heat = Math.max(1e-9, w.h / (A.rho * A.cp) / Cu); p.hr = A.liquid ? 0 : w.dT / A.T; p.buoy = A.g * this.dt / Cu * (A.liquid ? (2.1e-4 + 4e-6 * w.dT) * w.dT : 1); p.side = S.k3 ? .16 * this.dx / this.des.width : 0; this.dTnow = w.dT; } else p.heat = p.buoy = p.hr = p.side = 0; p.open = S.hot && !this.free && (this.windOff || this.U < .3 * this.uc); if (this.flowGround) { /* Fernfeld am Rand, siehe rand() in flow.js: Fläche plus mitbewegte Luft, Nachlauf aus dem gemessenen Widerstand */ const h = p.Hr, cw = this.avg.n ? clamp(this.avg.cd * this.refH() / this.dx, 0, 3 * h) : .5 * h; p.far = [(2 * b.area / this.dx ** 2 + Math.PI * h * h) / 6.2832, cw / 6.2832, p.lee || 0, p.gY]; } else p.far = null; p.smoke = S.view.field === 'rauch' ? 1 : 0; p.scalar = p.smoke || S.hot; const hm = this.home, span = this.fall ? hm[2] : hm[3]; p.gap = Math.max(5, span / S.view.nozzles / (this.fall ? 1.5 : 1)); p.wid = Math.max(.8, p.gap * .12); p.dir = this.dir; p.R = this.dir[0] < 0 && !this.free ? Math.min(this.flow.nx - 3, hm[0] + hm[2]) - p.body.x - 1 : p.body.x - Math.max(3, hm[0] - .07 * hm[2]) - 1; p.avgRate = U0 / Math.max(10, p.Hr * (this.fall ? .7 : 3));
   }
   hush() { return .008 * Math.exp(-this.flow.steps / (.35 * Math.max(this.body.box.w / this.dx, this.flow.p.Hr) / U0)); } // schluckt den Druckstoß beim Einschalten
   advance(n, dt) {
@@ -1072,7 +1081,7 @@ class Tunnel {
   }
   /* Impulsaustausch -> Beiwerte, mit Versperrungskorrektur wie im echten Windkanal */
   onForce(o, st, u, d, H) {
-    if (st <= this.flow.steps && !(isFinite(o[0]) && isFinite(o[1]) && isFinite(o[2]))) { this.nan = (this.nan || 0) + 1; if (this.nan > 3) this.broken = true; return; } this.nan = 0; if (st > this.flow.steps || u < U0 * .02 || (!this.free && (this.on < 1 || this.weak))) return; const q = .5 * u * u, D = o[0] * d[0] + o[1] * d[1], L = this.free ? -o[0] * d[1] + o[1] * d[0] : o[1], cp = D / (q * H), beta = H / (this.fall ? this.flow.nx : this.flow.ny), corr = clamp(1 - .5 * Math.abs(cp) * beta, .55, 1), Hc = this.refH() / this.dx, a = this.avg, conv = Math.max(this.body.box.w / this.dx, H) / (this.free ? U0 : clamp(this.U / this.Cu, .1 * U0, U0));
+    if (st <= this.flow.steps && !(isFinite(o[0]) && isFinite(o[1]) && isFinite(o[2]))) { this.nan = (this.nan || 0) + 1; if (this.nan > 3) this.broken = true; return; } this.nan = 0; if (st > this.flow.steps || u < U0 * .02 || (!this.free && (this.on < 1 || this.weak))) return; const q = .5 * u * u, D = o[0] * d[0] + o[1] * d[1], L = this.free ? -o[0] * d[1] + o[1] * d[0] : o[1], cp = D / (q * H), beta = H / (this.fall ? this.flow.nx : this.flow.ny), corr = this.flowGround ? 1 : clamp(1 - .5 * Math.abs(cp) * beta, .55, 1) /* auf der Straße steckt die Umgebung schon im Rand */, Hc = this.refH() / this.dx, a = this.avg, conv = Math.max(this.body.box.w / this.dx, H) / (this.free ? U0 : clamp(this.U / this.Cu, .1 * U0, U0));
     if (this.free) { const k = Math.min(.5, Math.min(24, this.n || 12) / (conv * (this.meas ? 1.6 : .8))), c = [clamp(cp * corr, -.5, 5), clamp(L / (q * H) * corr, -4, 4), clamp(o[2] / (q * H * H) * corr, -2, 2)]; /* Ausreißer beim schnellen Drehen kappen */ if (!this.meas) { if (this.state === 'fällt' && u > .6 * U0 && this.trav > 4 * H && this.co) this.co = this.co.map((x, i) => lerp(x, c[i], k * .5)); return; } if (st < conv) return; this.co = this.co ? this.co.map((x, i) => lerp(x, c[i], k)) : c; a.n++; this.settle = clamp((st - conv) / Math.max(conv * 2.5, 7 * H / U0), 0, 1); return; }
     const cd = D / (q * Hc) * corr, cl = L / (q * Hc) * corr, cm = o[2] / (q * Hc * this.body.box.w / this.dx) * corr; this.nowCd = lerp(this.nowCd ?? cd, cd, .3); this.nowCl = lerp(this.nowCl ?? cl, cl, .3); const age = st - a.s0, fresh = age > conv * .8; if (fresh) this.measure(st, cd, cl, cm, conv); const base = Math.max(conv * 3, 9 * H / U0); this.settle = Math.min(1, age / base); /* stumpfe Körper brauchen, bis sich ihre Wirbelstraße gebildet hat; driftet der Mittelwert noch, weiter messen */
     if (age >= base && age < 2.5 * base && !this.calmed) { const Q = this.smp.filter(q => q[0] >= a.s0 + .5 * age), h = Q.length >> 1, mean = p => p.reduce((s, q) => s + q[1] * q[4], 0) / p.reduce((s, q) => s + q[4], 1e-9); if (h < 3 || Math.abs(mean(Q.slice(0, h)) - mean(Q.slice(h))) > .07 * Math.max(Math.abs(a.cd), .1)) this.settle = .98; else this.calmed = true; } const m = this.settle >= 1 || !this.hold ? a : this.hold;
