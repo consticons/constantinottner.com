@@ -22,16 +22,27 @@
 <link rel="stylesheet" href="/site.css">
 <style>html:not(.has-film) [data-film],html:not(.has-film) #film{display:none!important}</style>
 <script>fetch('./film/redline.mp4',{method:'HEAD'}).then(r=>r.ok&&document.documentElement.classList.add('has-film')).catch(()=>{})</script>
+<style>
+/* "Get started" opens app/, for now a page that says "In progress", "Open the demo" next to it plays the film */
+.bar .btn.demo{background:none;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor}
+.bar .btn.demo:hover{background:var(--ink);color:#fff}
+.bar.night .btn.demo:hover{background:#fff;color:var(--ink)}
+.bar .btn.start{margin-left:12px}
+@media(max-width:1400px){.bar nav{gap:20px;margin-right:20px}.bar nav a[target]{display:none}}
+@media(max-width:1240px){.bar nav{display:none}.bar .btn.demo{margin-left:auto}.mbtn{display:grid}}
+@media(max-width:700px){.bar .btn.demo{display:none}.bar .btn.start{margin-left:auto}#film{padding-top:84px}}
+</style>
 </head>
 <body>
 <a class="skip" href="#checks">Skip the 3D story</a>
 <header class="bar" id="bar">
   <a class="logo" href="#top"><svg viewBox="0 0 34 20" aria-hidden="true"><path class="lm" d="M1 15H11"/><path class="lr" d="M11 15L18 5H33"/><circle class="lr" cx="11" cy="15" r="2.6"/></svg>Redline</a><a class="co-by co-short" href="/" title="All projects by Constantin Ottner"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.500 4L6.500 10L12.500 16"/></svg><span>by Constantin Ottner</span></a>
   <nav><a href="#top">Home</a><a href="#how">How it works</a><a href="#lab">Break a plant</a><a href="#checks">Checks</a><a href="#hood">Under the hood</a><a href="https://www.linkedin.com/in/constantin-ottner" target="_blank" rel="noopener">LinkedIn</a></nav>
-  <button class="btn" data-film>Open the demo</button>
+  <button class="btn demo" data-film>Open the demo</button>
+  <a class="btn start" href="./app/">Get started</a>
   <button class="mbtn" data-menu aria-expanded="false" aria-controls="menu" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8H21M3 16H21"/></svg></button>
 </header>
-<div id="menu" hidden><a href="/">All projects</a><a href="#top">Home</a><a href="#how">How it works</a><a href="#lab">Break a plant</a><a href="#checks">Checks</a><a href="#docs">Documents</a><a href="#hood">Under the hood</a><a href="https://www.linkedin.com/in/constantin-ottner" target="_blank" rel="noopener">LinkedIn</a></div>
+<div id="menu" hidden><a href="/">All projects</a><a href="#top">Home</a><a href="#how">How it works</a><a href="#lab">Break a plant</a><a href="#checks">Checks</a><a href="#docs">Documents</a><a href="#film">Demo video</a><a href="#hood">Under the hood</a><a href="https://www.linkedin.com/in/constantin-ottner" target="_blank" rel="noopener">LinkedIn</a></div>
 <div id="wipe" aria-hidden="true"></div>
 
 <main>
@@ -111,5 +122,11 @@
 </main>
 
 <dialog id="player" aria-label="Demo film"><button id="pclose"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4L16 16M16 4L4 16"/></svg>Back to the page</button><video controls playsinline preload="none" poster="./film/poster.jpg"><source src="./film/redline.mp4" type="video/mp4"></video></dialog>
+<script>
+/* The film has to open at once, also while the 3D plant is still loading. When its script is there, it sets #pclose.onclick and takes over. */
+{const d=document.querySelector('#player'),v=d.querySelector('video'),x=document.querySelector('#pclose');
+document.addEventListener('click',e=>{if(!x.onclick&&e.target.closest('[data-film]')){d.showModal();v.currentTime=0;v.play().catch(()=>{})}});
+x.addEventListener('click',()=>d.close());d.addEventListener('close',()=>v.pause());}
+</script>
 </body>
 </html>
