@@ -26,6 +26,7 @@ main{flex:1;display:grid;place-items:center;padding:24px 20px 88px}
 .card p{margin:16px 0 28px}
 .acts{display:flex;flex-wrap:wrap;gap:12px}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;font-weight:600;white-space:nowrap}
+.back{display:inline-block;margin:14px 0 -12px;padding:12px 0;font-size:16px;text-decoration:underline;text-underline-offset:5px}
 @media(max-width:440px){.acts .btn{width:100%}}
 body{font-family:Barlow,system-ui,sans-serif;font-weight:500;color:#fff;background:#0c1018}
 header{height:84px;gap:28px;width:calc(100% - clamp(36px,7.8vw,240px));margin-inline:auto}
@@ -42,6 +43,6 @@ h1{font:600 clamp(56px,8vw,84px)/.9 "Barlow Condensed",sans-serif}
 <body>
 <picture class="shot"><source media="(max-aspect-ratio:9/10)" srcset="./tall.jpg"><img src="./wide.jpg" alt=""></picture>
 <header><a class="logo brand" href="../"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M15 15.500l11 5.500-11 5.500L4 21z" fill="#cfd7e5"/><path d="M15 3l11 5.500v7L15 21 4 15.500v-7z" fill="#ff4526"/><path d="M15 14v7l11-5.500v-7z" fill="#c42a0c"/><path d="M15 3l11 5.500L15 14 4 8.500z" fill="#ff7a60"/></svg>Postflight</a><a class="co-by co-short" href="/" title="All projects by Constantin Ottner"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.500 4L6.500 10L12.500 16"/></svg><span>by Constantin Ottner</span></a></header>
-<main><div class="card"><h1>In progress</h1><p>The Postflight app is still being built. Until it opens, the demo video shows you how it works.</p><div class="acts"><a class="btn first" href="../#film">Watch the demo video</a><a class="btn" href="../">Back to Postflight</a></div></div></main>
+<main><div class="card"><h1>In progress</h1><p>The Postflight app is still being built. Until it opens, the demo video shows you how it works.</p><div class="acts"><a class="btn first" href="../#film">Watch the demo video</a><a class="btn" href="https://github.com/consticons/postflight-app">View the code</a></div><a class="back" href="../">Back to Postflight</a></div></main>
 </body>
 </html>

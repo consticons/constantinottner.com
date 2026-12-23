@@ -122,5 +122,11 @@
 </main>
 
 <dialog id="player" aria-label="Demo film"><button id="pclose"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4L16 16M16 4L4 16"/></svg>Back to the page</button><video controls playsinline preload="none" poster="./film/poster.jpg"><source src="./film/redline.mp4" type="video/mp4"></video></dialog>
+<script>
+/* The film has to open at once, also while the 3D plant is still loading. When its script is there, it sets #pclose.onclick and takes over. */
+{const d=document.querySelector('#player'),v=d.querySelector('video'),x=document.querySelector('#pclose');
+document.addEventListener('click',e=>{if(!x.onclick&&e.target.closest('[data-film]')){d.showModal();v.currentTime=0;v.play().catch(()=>{})}});
+x.addEventListener('click',()=>d.close());d.addEventListener('close',()=>v.pause());}
+</script>
 </body>
 </html>
