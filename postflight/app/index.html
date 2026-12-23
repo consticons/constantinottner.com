@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Postflight: in progress</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="The Postflight app is still being built. The demo video shows how it works.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0c1018">
+<link rel="stylesheet" href="/site.css">
+<style>
+@font-face{font-family:"Barlow";font-weight:500;font-display:swap;src:url(./barlow-500.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:600;font-display:swap;src:url(./barlow-600.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:600;font-display:swap;src:url(./barlow-condensed-600.woff2) format("woff2")}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{display:flex;flex-direction:column;min-height:100vh;min-height:100svh;font-size:18px;line-height:1.5;-webkit-font-smoothing:antialiased}
+/* The start screen of the app. The picture itself is blurred, there is nothing behind it. */
+.shot{position:fixed;inset:0;z-index:-1;overflow:hidden}
+.shot img{display:block;width:100%;height:100%;object-fit:cover}
+header{display:flex;align-items:center;flex:none}
+a{color:inherit;text-decoration:none;touch-action:manipulation}
+.logo{display:flex;align-items:center}
+main{flex:1;display:grid;place-items:center;padding:24px 20px 88px}
+.card{width:100%;max-width:520px;padding:clamp(28px,5vw,48px)}
+.card p{margin:16px 0 28px}
+.acts{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;font-weight:600;white-space:nowrap}
+@media(max-width:440px){.acts .btn{width:100%}}
+body{font-family:Barlow,system-ui,sans-serif;font-weight:500;color:#fff;background:#0c1018}
+header{height:84px;gap:28px;width:calc(100% - clamp(36px,7.8vw,240px));margin-inline:auto}
+.logo{gap:10px;font:600 29px/1 "Barlow Condensed",sans-serif}.logo svg{width:30px;height:30px}
+.card{background:#141a28;border-radius:18px;box-shadow:0 0 0 1px #2a3247,0 24px 80px #000a}
+h1{font:600 clamp(56px,8vw,84px)/.9 "Barlow Condensed",sans-serif}
+.card p{color:#c3cbdb;font-size:19px}
+.btn{border-radius:10px;box-shadow:inset 0 0 0 1.5px #ffffff80}.btn:hover{box-shadow:inset 0 0 0 1.5px #fff}
+.btn.first{background:#fff;color:#0c1018;box-shadow:none}
+:focus-visible{outline:3px solid #6f93ff;outline-offset:3px;border-radius:6px}
+@media(max-width:560px){header{gap:10px}}
+</style>
+</head>
+<body>
+<picture class="shot"><source media="(max-aspect-ratio:9/10)" srcset="./tall.jpg"><img src="./wide.jpg" alt=""></picture>
+<header><a class="logo brand" href="../"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M15 15.500l11 5.500-11 5.500L4 21z" fill="#cfd7e5"/><path d="M15 3l11 5.500v7L15 21 4 15.500v-7z" fill="#ff4526"/><path d="M15 14v7l11-5.500v-7z" fill="#c42a0c"/><path d="M15 3l11 5.500L15 14 4 8.500z" fill="#ff7a60"/></svg>Postflight</a><a class="co-by co-short" href="/" title="All projects by Constantin Ottner"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.500 4L6.500 10L12.500 16"/></svg><span>by Constantin Ottner</span></a></header>
+<main><div class="card"><h1>In progress</h1><p>The Postflight app is still being built. Until it opens, the demo video shows you how it works.</p><div class="acts"><a class="btn first" href="../#film">Watch the demo video</a><a class="btn" href="../">Back to Postflight</a></div></div></main>
+</body>
+</html>
