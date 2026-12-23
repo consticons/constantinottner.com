@@ -52,8 +52,8 @@ for name, picture in PREVIEW.items():
     page.write_text(html, encoding='utf-8')
     print('connected', name)
 
-# Flowsimetric: the app fills the screen, so the way back and the film sit in its top bar.
-# The film button stays hidden until flowsimetric/film/flowsimetric.mp4 is in the folder.
+# Flowsimetric: the app fills the screen, so the way back sits next to its name and the film in its menu.
+# The menu entry stays hidden until flowsimetric/film/flowsimetric.mp4 is in the folder.
 page = ROOT / 'flowsimetric' / 'index.html'
 if page.exists():
     html = page.read_text(encoding='utf-8')
@@ -68,25 +68,20 @@ header .co-by{margin:0 6px 0 0;padding:6px 0 6px 14px}
 #film video{display:block;width:100%;aspect-ratio:16/9;background:#000;border-radius:6px}
 #film button{display:block;margin:0 0 10px auto;padding:9px 16px;border:0;border-radius:6px;background:#fff;color:#111}
 @media(max-width:1080px){header .co-by{order:-1;margin:0;padding:4px 4px 4px 0;background:none;opacity:1}header .co-by svg{display:block}header .co-by span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
-@media(max-width:1080px) and (max-height:500px) and (min-aspect-ratio:301/200){header [data-film]{display:none}#lists [data-film]{width:100%;margin-top:10px}}
-@media(max-width:700px) and (max-height:500px) and (min-aspect-ratio:301/200){#zen{display:none}}
-@media not all and (max-width:1080px) and (max-height:500px) and (min-aspect-ratio:301/200){#lists [data-film]{display:none}}
+/* small phone on its side: the arrow back needs the room of the name */
+@media(max-width:780px) and (max-height:500px) and (min-aspect-ratio:301/200){header h1{display:none}}
+@media(max-width:840px) and (max-height:500px) and (min-aspect-ratio:301/200){[data-look=blau] header h1{display:none}}
 </style>
 <script>fetch('./film/flowsimetric.mp4',{method:'HEAD'}).then(r=>r.ok&&document.documentElement.classList.add('has-film')).catch(()=>{})</script>
 """
         film = """<dialog id="film" aria-label="Demo video"><button>Back to the app</button><video controls playsinline preload="none" src="./film/flowsimetric.mp4"></video></dialog>
 <script>{const d=document.querySelector('#film'),v=d.querySelector('video');
-// a phone on its side has no room in the bar: there the button follows the templates
-const b=document.querySelector('header [data-film]'),c=b.cloneNode(true);document.querySelector('#lists').append(c);
-b.onclick=c.onclick=()=>{d.showModal();v.currentTime=0;v.play().catch(()=>{})};
+document.querySelector('#genpop button[data-film]').onclick=()=>{d.showModal();v.currentTime=0;v.play().catch(()=>{})};
 d.querySelector('button').onclick=()=>d.close();d.onclick=e=>{if(e.target===d)d.close()};d.onclose=()=>v.pause();
-d.addEventListener('keydown',e=>e.stopPropagation());
-// on such a phone the buttons of the design stand in the same bar: start them right after "Test", however long the name is
-const land=matchMedia('(max-width:1080px) and (max-height:500px) and (min-aspect-ratio:301/200)'),place=()=>{const o=document.querySelector('#obj'),m=document.querySelector('main');o.style.left=land.matches?document.querySelector('#stage').getBoundingClientRect().right+6-(getComputedStyle(m).position==='static'?0:m.getBoundingClientRect().left)+'px':''};
-addEventListener('resize',place);document.fonts.ready.then(place);place()}</script>
+d.addEventListener('keydown',e=>e.stopPropagation());}</script>
 """
         by = f'<a class="co-by" href="/" title="All projects by Constantin Ottner">{CHEVRON}<span>by Constantin Ottner</span></a>'
-        for old, new in ((r'</head>', head + '</head>'), (r'<header\b.*?</h1>', None), (r'<button id="shot">', '<button data-film>Demo video</button><button id="shot">'), (r'</body>', film + '</body>')):
+        for old, new in ((r'</head>', head + '</head>'), (r'<header\b.*?</h1>', None), (r'(?<=<button id="imp">Import designs</button>)', '<hr data-film><button data-film>Demo video</button>'), (r'</body>', film + '</body>')):
             html, found = re.subn(old, lambda m: new or m[0] + by, html, count=1, flags=re.S)
             assert found, f'flowsimetric: {old} not found'
     page.write_text(html, encoding='utf-8')

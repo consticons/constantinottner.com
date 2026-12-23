@@ -109,7 +109,6 @@ body.zen .zenonly{display:block!important}body.zen{padding:0}body.zen aside,body
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 #lib{padding:0;gap:0;overflow:hidden}#lib>.pri{margin:var(--pad) var(--pad) 10px;width:auto}#lists{flex:1 1 0!important;overflow:auto;padding:0 var(--pad) var(--pad);display:flex;flex-direction:column;gap:12px;scrollbar-width:thin}#lists>*{flex:none}
-#io p{grid-column:1/-1;padding:8px 10px 6px;text-align:center}#io{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:var(--bw) solid var(--line)}#io button{border:0;border-radius:0;min-height:42px;padding:0}#io button+button{border-left:var(--bw) solid var(--line)}#io button:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
 #obj{display:flex;gap:8px;align-items:center;padding:7px 10px 7px var(--pad);flex-wrap:wrap}#obj h2{font-size:1.15em;margin-right:6px}#obj select{width:auto;max-width:240px}#obj .vs{color:var(--mute)}
 #xp[aria-pressed=true]{background:var(--ink);color:var(--panel)}
 .pop{position:fixed;z-index:8;right:12px;top:62px;width:min(360px,calc(100% - 24px));padding:var(--pad);border:var(--bw) solid var(--line);display:grid;gap:12px;box-shadow:0 10px 30px rgb(0 0 0/.22)}
@@ -258,8 +257,8 @@ input[type=range]{height:40px!important;touch-action:pan-y}input[type=range]::-w
 main,main:not(.draw),main.draw,#lib,#lists{display:contents}
 body>*,main>*,#lib>*,#lists>*{order:20}
 header{order:0!important}main:not(.draw)>#stages{order:1}#obj{order:2!important}#bar{order:3!important}#edit{order:4!important}main.draw>#run{order:5}
-#pick{order:6!important;margin:0}#mine{order:7!important}#tpl{order:8!important}#lists h2,#mine:has(p),#io p{display:none}
-#view{order:9!important}main:not(.draw)>#say{order:10}main:not(.draw)>#run{order:11}#tele{order:12!important}#set{order:13!important}#new{order:14!important}#io{order:15!important}
+#pick{order:6!important;margin:0}#mine{order:7!important}#tpl{order:8!important}#lists h2,#mine:has(p){display:none}
+#view{order:9!important}main:not(.draw)>#say{order:10}main:not(.draw)>#run{order:11}#tele{order:12!important}#set{order:13!important}#new{order:14!important}
 #lib .list{flex:none;grid-auto-columns:172px;scrollbar-width:none}
 #toast,.pop,.exp{order:0}
 .maus{display:none}
@@ -290,12 +289,12 @@ body,body.xp{display:grid;position:relative;grid-template:32px minmax(0,1fr)/cla
 button,.panel button{min-height:30px;padding:3px 9px;font-size:13px}
 /* Kopfzeile: Schritte links, Objektknöpfe daneben, Rest rechts */
 header.panel{grid-column:1/-1;flex-wrap:nowrap;padding:0;gap:6px;min-height:0;height:32px}header h1{font-size:16px;margin:0 4px 0 0}#stage{padding:2px}#stage button{min-height:27px;padding:2px 9px}
-main>#obj{position:absolute;top:7px;left:232px;height:32px;min-height:0;flex-wrap:nowrap;gap:6px;z-index:2}#obj h2,#obj .mute,#obj .sp,#obj .slots,#obj .drop{display:none}
+main>#obj{position:absolute;top:7px;left:var(--ol,232px);height:32px;min-height:0;flex-wrap:nowrap;gap:6px;z-index:2}#obj h2,#obj .mute,#obj .sp,#obj .slots,#obj .drop{display:none}
 /* linke Spalte */
 #lib{display:block;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding-bottom:18px;-webkit-mask:linear-gradient(#000 calc(100% - 22px),transparent);mask:linear-gradient(#000 calc(100% - 22px),transparent)}
 #lib>#new{display:block;width:calc(100% - 14px);margin:7px;min-height:34px;font-size:13px}#lists{overflow:visible;padding:0 7px 8px;gap:7px}#lists h2{font-size:13px;margin:2px 0 0}#lists h2:has(+#mine p),#mine:has(p){display:none}#lib .list{gap:2px}
 .item{grid-template-columns:32px minmax(0,1fr);gap:6px;padding:6px 3px 6px 5px;font-size:12.5px;line-height:1.2}.item svg{width:32px}.item .sm{font-size:11.5px}.item .tools{gap:3px}.item .tools button{flex:1;min-height:28px;padding:1px 2px;font-size:11.5px}.panel .ab button{min-height:28px;padding:1px 2px;font-size:11.5px}
-#pick{padding:0 7px 7px;font-size:12.5px}#io p{display:none}#io button{min-height:34px;font-size:12.5px}
+#pick{padding:0 7px 7px;font-size:12.5px}
 /* Mitte und rechte Spalte */
 main{overflow:hidden}
 main:not(.draw),main:not(.draw):has(#stages.duo:not(.side):not([hidden])){grid-template:minmax(0,1fr) auto auto/minmax(0,1fr) clamp(108px,17vw,136px);grid-template-areas:"s v" "r v" "t v"!important;gap:5px 10px}
@@ -327,8 +326,8 @@ body.zen #view{top:52px;right:8px;width:128px;max-height:calc(100dvh - var(--doc
 body.zen #zoom{left:8px;top:auto;bottom:calc(var(--dock,50px) + 14px)}
 .griff #zoom,#stages.griff~#zoom{opacity:0;pointer-events:none}
 }
-@media(max-width:1080px) and (max-height:500px) and (min-aspect-ratio:301/200) and (max-width:740px){#shot{display:none}main>#obj{left:228px}}
-@media(max-width:1080px) and (max-height:500px) and (min-aspect-ratio:301/200) and (max-width:666px){header h1{display:none}main>#obj{left:144px}#zen{display:none}}
+@media(max-width:1080px) and (max-height:500px) and (min-aspect-ratio:301/200) and (max-width:740px){}
+@media(max-width:1080px) and (max-height:500px) and (min-aspect-ratio:301/200) and (max-width:666px){header h1{display:none}}
 /* Hochkant am Handy: bitte drehen */
 #turn{position:fixed;inset:0;z-index:20;display:grid;place-content:center;justify-items:center;gap:14px;padding:28px;text-align:center;background:var(--bg)}#turn[hidden]{display:none}#turn i{width:46px;height:78px;border:3px solid var(--ink);border-radius:9px;margin:16px;animation:dreh 2.6s ease-in-out infinite}#turn b{font-size:22px}#turn p{margin:0;max-width:290px;color:var(--mute)}#turn button{min-height:46px;padding-inline:22px}#turn .pri{background:var(--accent);color:var(--on);border-color:var(--accent)}@keyframes dreh{0%,25%{transform:none}60%,100%{transform:rotate(-90deg)}}
 #say[hidden]{display:none!important}
@@ -343,11 +342,47 @@ body.zen #zoom{left:8px;top:auto;bottom:calc(var(--dock,50px) + 14px)}
 @media(min-width:821px) and (max-width:880px) and (min-height:501px){body.xp:not(.zen) .leg{top:52px}body.xp:not(.zen) .tun:has(#fallctl) .leg{display:none}}
 /* Vergleich im schmalen oder niedrigen Fenster: Kopfzeile einzeilig, lange Namen gekürzt, Bilder dürfen flacher werden statt die Regler zu überdecken */
 @media(min-width:821px) and (max-width:1320px) and (min-height:501px){main:not(.draw)>#obj:has(.slots){flex-wrap:nowrap}#obj .slots{flex:0 1 auto;flex-wrap:nowrap;min-width:0}#obj .slot{flex:0 1 auto;min-width:0}#obj .slot button:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#obj .slot .ed,#obj:has(.slots)>button{flex:none;white-space:nowrap}#obj:has(.slots)>.sp{flex:1 0 0}}
-@media(min-width:821px) and (max-width:960px) and (min-height:501px){#obj .slot .ed{display:none}}
+@media(min-width:821px) and (max-width:1060px) and (min-height:501px){#obj .slot .ed{display:none}}
 @media(min-width:961px) and (max-width:1320px) and (min-height:501px){body.xp #obj .slot .ed{display:none}}
 @media(min-width:821px) and (min-height:501px) and (max-height:720px){body:not(.zen) #stages.duo,body:not(.zen) #stages.duo.side{min-height:0}body:not(.zen) main:not(.draw):has(#stages.duo:not([hidden])){grid-template-rows:auto minmax(0,1fr) auto auto auto}body:not(.zen) .duo .tun{min-height:0}body:not(.zen) main:has(#stages.duo:not([hidden]))>#say{display:none}}
 @media(min-width:821px) and (min-height:501px) and (max-height:640px){body:not(.zen) #stages .tun .card{top:8px;padding:8px 12px;font-size:13px;line-height:1.3;max-height:calc(100% - 16px);overflow-y:auto}}
 @media(min-width:821px) and (max-width:960px) and (min-height:501px){body:not(.zen) #stages:not(.duo) .card{width:min(350px,calc(100% - 68px))}}
+/* Handy quer, Vergleich nebeneinander: Legende schmal, bei sehr kleinen Bildern weg */
+@media(max-width:1080px) and (max-height:500px) and (min-aspect-ratio:301/200){body:not(.zen) .duo.side .leg,[data-look] body:not(.zen) .duo.side .leg{width:78px}}
+@media(max-width:800px) and (max-height:500px) and (min-aspect-ratio:301/200){body:not(.zen) .duo.side .leg{display:none}}
+
+/* Kopfzeile: drei Farbwelten als Kästchen, der Rest unter General */
+#quick{display:flex;gap:6px}#quick button,[data-look=blau] #quick button{padding:3px;min-height:0;border:0;background:none;border-radius:calc(var(--r) + 2px)}#quick i{display:grid;grid-template-columns:1fr 1fr;width:40px;height:26px;border-radius:var(--r);overflow:hidden;box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 35%,transparent)}#quick [aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}#quick button:hover i{box-shadow:0 0 0 1px var(--ink)}
+#gen{display:flex;align-items:center;gap:9px;font-weight:650}#gen::after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}#gen[aria-expanded=true],[data-look=blau] .panel #gen[aria-expanded=true]{background:var(--ink);color:var(--bg)}
+#genpop{width:220px;gap:4px;padding:8px}#genpop button{text-align:left;min-height:38px;background:none;border-color:transparent}#genpop button:hover{background:var(--fill2)}#genpop hr{width:100%;margin:4px 0;border:0;border-top:1px solid var(--line)}
+@media(max-width:1080px) and (max-height:500px) and (min-aspect-ratio:301/200){#quick{gap:2px}#quick i{width:30px;height:22px}#gen{gap:7px}}
+@media(max-width:780px) and (max-height:500px) and (min-aspect-ratio:301/200){#look,#quick [aria-pressed=true]{display:none}}
+/* Ränder zum Ziehen und Einklappen, nur im Monitor-Aufbau */
+.grip,#fold{display:none}
+@media(min-width:821px) and (min-height:501px),(min-width:1081px){
+body:not(.zen){grid-template-columns:var(--wl,232px) minmax(0,1fr)}body.xp:not(.zen){grid-template-columns:var(--wl,232px) minmax(0,1fr) var(--wx,372px)}
+body:not(.zen)>header{grid-area:1/1/2/-1}body:not(.zen)>#lib{grid-area:2/1}body:not(.zen)>main{grid-area:2/2}body:not(.zen)>#set{grid-area:2/3}
+main:not(.draw),main:not(.draw):has(#stages.duo:not(.side):not([hidden])){grid-template-columns:minmax(0,1fr) var(--wv,184px)}
+body:not(.zen) .grip{display:block;position:relative;z-index:3;width:16px;min-height:0;height:auto;padding:0;border:0;border-radius:0;background:none;cursor:col-resize;touch-action:none}
+body:not(.zen)>#gripL{grid-area:2/1;justify-self:end;margin-right:-16px}body.xp:not(.zen)>#gripX{grid-area:2/3;justify-self:start;margin-left:-16px}body:not(.xp)>#gripX{display:none}
+main:not(.draw)>#gripV{grid-area:v;justify-self:start;margin-left:-18px;width:18px}main.draw>#gripV{display:none!important}
+.grip::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:transparent;transition:background .15s}.grip:hover::before,.grip.go::before{background:var(--accent)}
+.grip::after{content:"";position:absolute;left:50%;top:50%;width:12px;height:46px;margin:-23px 0 0 -6px;border-radius:6px;background-color:color-mix(in srgb,var(--ink) 16%,var(--bg))}.grip:hover::after,.grip.go::after{background-color:var(--accent)}
+.grip>i,#fold>i{position:absolute;left:50%;top:50%;width:6px;height:6px;border:solid var(--ink);border-width:0 0 2px 2px;z-index:1;pointer-events:none}
+.grip>i{margin:-4px 0 0 -2px;transform:rotate(45deg)}#gripV>i,#gripX>i{margin-left:-5px;transform:rotate(225deg)}body.l0 #gripL>i{margin-left:-5px;transform:rotate(225deg)}body.v0 #gripV>i{margin-left:-2px;transform:rotate(45deg)}.grip:hover>i,.grip.go>i,#fold:hover>i{border-color:var(--on)}
+body.l0:not(.zen)>#lib{display:none}body.l0:not(.zen)>#gripL{margin-left:-8px}
+body.v0:not(.zen) #view{display:none}
+main:not(.draw)>#fold{display:block;grid-area:r;align-self:start;justify-self:center;position:relative;z-index:3;width:46px;height:12px;min-height:0;margin-top:-11px;padding:0;border:0;border-radius:6px;background:color-mix(in srgb,var(--ink) 16%,var(--bg))}#fold:hover{background:var(--accent)!important}#fold>i{margin:-5px 0 0 -4px;transform:rotate(-45deg)}body.r0 #fold>i{margin-top:-1px;transform:rotate(135deg)}
+main:not(.draw)>#run{margin-top:4px}body.r0:not(.zen) main:not(.draw)>#run{display:none}body.zen #fold,body.zen .grip{display:none!important}
+#lists{container-type:inline-size}
+}
+@container (min-width:320px){#lib .list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:821px) and (max-width:1320px) and (min-height:501px),(min-width:1081px) and (max-width:1320px){body:not(.zen){grid-template-columns:var(--wl,204px) minmax(0,1fr)}body.xp:not(.zen){grid-template-columns:var(--wl,204px) minmax(0,1fr) var(--wx,340px)}}
+@media(min-width:821px) and (max-width:1180px) and (min-height:501px){body.xp:not(.zen){grid-template-columns:minmax(0,1fr) var(--wx,300px)}body.xp:not(.zen)>main{grid-area:2/1}body.xp:not(.zen)>#set,body.xp:not(.zen)>#gripX{grid-area:2/2}body.xp:not(.zen)>#gripL{display:none}}
+.panel .seg [aria-pressed=true]:hover,[data-look=blau] .panel .seg [aria-pressed=true]:hover{background:var(--ink)}
+@media(max-width:600px) and (max-height:500px) and (min-aspect-ratio:301/200){#quick{display:none}}
+@media(max-width:780px) and (max-height:500px) and (min-aspect-ratio:301/200){[data-look=blau] #quick{display:none}}
+@media(max-width:920px) and (max-height:500px) and (min-aspect-ratio:301/200){[data-look=blau] header button,[data-look=blau] #obj button{font-size:12px;padding-inline:6px;letter-spacing:-.03em}}
 
 </style><link rel="stylesheet" href="/site.css">
 <style>
@@ -358,21 +393,23 @@ header .co-by{margin:0 6px 0 0;padding:6px 0 6px 14px}
 #film video{display:block;width:100%;aspect-ratio:16/9;background:#000;border-radius:6px}
 #film button{display:block;margin:0 0 10px auto;padding:9px 16px;border:0;border-radius:6px;background:#fff;color:#111}
 @media(max-width:1080px){header .co-by{order:-1;margin:0;padding:4px 4px 4px 0;background:none;opacity:1}header .co-by svg{display:block}header .co-by span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
-@media(max-width:1080px) and (max-height:500px) and (min-aspect-ratio:301/200){header [data-film]{display:none}#lists [data-film]{width:100%;margin-top:10px}}
-@media(max-width:700px) and (max-height:500px) and (min-aspect-ratio:301/200){#zen{display:none}}
-@media not all and (max-width:1080px) and (max-height:500px) and (min-aspect-ratio:301/200){#lists [data-film]{display:none}}
+/* small phone on its side: the arrow back needs the room of the name */
+@media(max-width:780px) and (max-height:500px) and (min-aspect-ratio:301/200){header h1{display:none}}
+@media(max-width:840px) and (max-height:500px) and (min-aspect-ratio:301/200){[data-look=blau] header h1{display:none}}
 </style>
 <script>fetch('./film/flowsimetric.mp4',{method:'HEAD'}).then(r=>r.ok&&document.documentElement.classList.add('has-film')).catch(()=>{})</script>
 </head><body>
 <header class="panel"><h1>Flowsimetric</h1><a class="co-by" href="/" title="All projects by Constantin Ottner"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.500 4L6.500 10L12.500 16"/></svg><span>by Constantin Ottner</span></a>
 <div class="seg" id="stage" role="group" aria-label="Step"><button data-s="draw">1. Draw</button><button data-s="test">2. Test</button></div><span class="sp"></span>
-<button data-film>Demo video</button><button id="shot">Save image</button><button id="zen">Full screen</button><button id="look" aria-expanded="false" aria-controls="lookpop">Appearance</button></header>
+<div id="quick" role="group" aria-label="Colors"></div><button id="look" aria-expanded="false" aria-controls="lookpop" aria-label="More colors">More</button><button id="gen" aria-expanded="false" aria-controls="genpop">General</button></header>
 <div id="lookpop" class="panel pop" hidden></div>
-<aside class="panel" id="lib"><button id="new">New design</button><p id="pick" hidden></p><div id="lists"><h2>My designs</h2><div class="list" id="mine"></div><h2>Templates</h2><div class="list" id="tpl"></div></div>
-<div id="io"><p class="mute sm">Save your designs to a file to share them or switch devices</p><button id="exp">Export</button><button id="imp">Import</button></div><input type="file" id="file" accept=".json,application/json" hidden></aside>
+<div id="genpop" class="panel pop" hidden><button id="shot">Save image</button><button id="zen">Full screen</button><button id="look2">Appearance</button><hr><button id="exp">Export designs</button><button id="imp">Import designs</button><hr data-film><button data-film>Demo video</button></div><input type="file" id="file" accept=".json,application/json" hidden>
+<aside class="panel" id="lib"><button id="new">New design</button><p id="pick" hidden></p><div id="lists"><h2>My designs</h2><div class="list" id="mine"></div><h2>Templates</h2><div class="list" id="tpl"></div></div></aside>
+<button class="grip" id="gripL" data-side="l"><i></i></button>
 <main><div id="obj" class="panel"></div><div id="bar" class="panel"></div><div id="stages"></div><div id="edit" class="panel" hidden><canvas id="ed"></canvas><div id="ctx" class="panel" hidden></div><p class="hint" id="edhint">Draw an outline<span class="maus"> with the mouse</span>.<br><span class="mute sm">The shape closes when you let go. After that you can move every line and every point.</span></p></div>
-<nav id="view" class="panel"></nav><p id="say"></p><div id="run" class="panel"></div><div id="tele" class="panel"><p id="verdict" hidden></p><div id="figs"></div><canvas id="chart" aria-label="Readings over time"></canvas></div></main>
+<nav id="view" class="panel"></nav><button class="grip" id="gripV" data-side="v"><i></i></button><button id="fold"><i></i></button><p id="say"></p><div id="run" class="panel"></div><div id="tele" class="panel"><p id="verdict" hidden></p><div id="figs"></div><canvas id="chart" aria-label="Readings over time"></canvas></div></main>
 <aside class="panel" id="set" hidden><div id="sethead"><h2>Expert settings</h2><button id="xclose">Close</button></div><div id="form"></div></aside>
+<button class="grip" id="gripX" data-side="x"><i></i></button>
 <div id="toast" role="status" hidden></div><div id="fail" hidden></div>
 <div id="turn" hidden><i aria-hidden="true"></i><b>Rotate your phone</b><p>The wind tunnel needs the width. Drawing and testing work best in landscape.</p><button id="turnit" class="pri">Rotate for me</button><button id="stay">Continue in portrait</button></div>
 <script>
@@ -1180,11 +1217,11 @@ const DEF = { scene: 'kanal', v: 120, alpha: 0, world: 'erde', temp: 20, alt: 0,
 /* Der Zylindertest stellt Wind und Luft um. S.vor merkt sich die alten Werte bis zum nächsten Objekt, Szenenwechsel oder Neuladen. */
 function vorher() { const z = S.vor; delete S.vor; if (z) Object.assign(S, z); }
 const mem = Store.load(), S = { ...copy(DEF), ...mem.S, view: { ...DEF.view, ...(mem.S || {}).view } }; if (!(mem.rev >= 5)) { S.scene = 'kanal'; S.view.lines = S.view.forces = S.view.mean = true; S.view.skin = false; S.alpha = 0; } S.zoom = 1; if (!['kanal', 'strasse', 'fall'].includes(S.scene)) S.scene = 'kanal'; S.head = clamp(+S.head || 0, 0, 100); if (!(mem.rev >= 6)) S.view.count = 26; if (!(mem.rev >= 7)) { S.temp = WORLDS[S.world] ? WORLDS[S.world].T : 20; S.hotT = S.temp + 1; } S.tw = S.temp; S.hotT = Math.max(S.temp + 1, S.hotT); S.hot = false; vorher(); S.view.field = 'aus'; S.view.over = false;
-const db = { designs: mem.designs || [], cur: mem.cur || 't-formel', b: mem.b || 't-suv', best: mem.best || {}, look: mem.look || 'tele', mode: mem.mode || document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme:light)').matches ? 'light' : 'dark'), xp: !!mem.xp, tone: mem.tone || '', open: (mem.rev >= 8 && mem.open) || ['opt', 'szene'] };
+const db = { designs: mem.designs || [], cur: mem.cur || 't-formel', b: mem.b || 't-suv', best: mem.best || {}, look: mem.look || 'tele', mode: mem.mode || document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme:light)').matches ? 'light' : 'dark'), xp: !!mem.xp, tone: mem.tone || '', ui: mem.ui || {}, open: (mem.rev >= 8 && mem.open) || ['opt', 'szene'] };
 /* Die angesetzten Räder gibt es nicht mehr: aus eigenen Entwürfen entfernen (Vorlagen behalten ihre) */
 for (const d of db.designs) { const G = d.shapes.filter(s => s.wheel && s.ghost && s.grp), mine = G.filter(g => { const w = d.shapes.find(s => s.wheel && !s.ghost && s.grp === g.grp); if (!w) return false; const y = g.pts.map(p => p.y), lo = Math.min(...y), r = (Math.max(...y) - lo) / 2; return Math.abs((Math.min(...w.pts.map(p => p.y)) - lo) / r - .48) < .02; }).map(g => g.grp); if (mine.length) { d.shapes = d.shapes.filter(s => !mine.includes(s.grp)); delete db.best[d.id]; } }
 for (const k in db.best) if (db.best[k].v !== 3) delete db.best[k];
-let saveT; const save = () => { clearTimeout(saveT); saveT = setTimeout(() => Store.save({ rev: 8, tone: db.tone, S, designs: db.designs, cur: db.cur, b: db.b, best: db.best, look: db.look, mode: db.mode, xp: db.xp, open: db.open }), 250); };
+let saveT; const save = () => { clearTimeout(saveT); saveT = setTimeout(() => Store.save({ rev: 8, tone: db.tone, S, designs: db.designs, cur: db.cur, b: db.b, best: db.best, look: db.look, mode: db.mode, xp: db.xp, open: db.open, ui: db.ui }), 250); };
 const design = id => db.designs.find(d => d.id === id) || TEMPLATES.find(d => d.id === id) || TEMPLATES[0], own = id => db.designs.some(d => d.id === id);
 let stage = 'test', tuns = [], T = {}, lab = null, spf = 12, forming = false, probing = false, ed;
 
@@ -1192,10 +1229,14 @@ let stage = 'test', tuns = [], T = {}, lab = null, spf = 12, forming = false, pr
 function theme() {
   const r = document.documentElement; r.dataset.look = db.look; r.dataset.mode = db.mode; r.dataset.tone = db.tone; const c = getComputedStyle(r), v = n => c.getPropertyValue('--' + n).trim(), f = n => hex(v(n)).map(x => x / 255); const st = PALS[S.view.pal][db.mode === 'dark' ? 'd' : 'l'], pb = palBytes(st);
   T = { look: db.look, stage: f('stage'), stageCss: v('stage'), smoke: f('smoke'), ink: v('ink'), mute: v('mute'), line: v('line'), panel: v('panel'), accent: v('accent'), good: v('good'), bad: v('bad'), body: v('body'), road: v('road'), tyre: v('tyre'), b: v('b'), font: v('f'), grid: `color-mix(in srgb,${v('ink')} 11%,transparent)`, stops: st, cL: hex(db.mode === 'dark' ? '#ff5a45' : '#d8351f').map(x => x / 255), cH: hex(db.mode === 'dark' ? '#ffe07a' : '#8c1200').map(x => x / 255), cR: hex(db.mode === 'dark' ? '#3d8bff' : '#1f56d8').map(x => x / 255), pal: x => { const i = clamp(Math.round(x * 255), 0, 255) * 4; return `rgb(${pb[i]},${pb[i + 1]},${pb[i + 2]})`; } };
-  for (const t of tuns) t.flow.setPalette(pb); ed && ed.draw(); if (tuns.length) say(); save(); if (!$('#lookpop').hidden) lookPop();
+  for (const t of tuns) t.flow.setPalette(pb); ed && ed.draw(); if (tuns.length) say(); save(); quick(); if (!$('#lookpop').hidden) lookPop();
 }
 const LOOKS = [['tele', 'light', 'Light', '#eeeee8', '#6a25d6'], ['tele', 'dark', 'Dark', '#26282c', '#b583ff'], ['tele', 'light', 'Pit lane', '#f2f2f2', '#c8102e', 'rot'], ['tele', 'dark', 'Afterburner', '#1e1b19', '#ff8a3d', 'glut'], ['tele', 'dark', 'Midnight', '#122031', '#3fd0f0', 'nacht'], ['tele', 'dark', 'Carbon', '#0d0d0e', '#c6f03c', 'carbon'], ['labor', 'light', 'Lab', '#d3ddd4', '#0b6a5b'], ['labor', 'dark', 'Lab at night', '#1b2925', '#84d9c3'], ['blau', 'light', 'Drawing paper', '#fdfdfb', '#143a94'], ['blau', 'dark', 'Blueprint', '#0e4186', '#f2f7ff'], ['blau', 'light', 'Graph paper', '#fbf5e8', '#c4431a', 'mm'], ['blau', 'dark', 'Terminal', '#06100a', '#8df0a8', 'crt']];
-function lookPop() { $('#lookpop').innerHTML = `<h2>Appearance</h2><div class="sw">${LOOKS.map(([l, m, n, x, y, t = ''], i) => `<button data-i="${i}" aria-pressed="${db.look === l && db.mode === m && db.tone === t}"><i><b style="background:${x}"></b><b style="background:${y}"></b></i>${n}</button>`).join('')}</div><h2>Flow colors</h2><div class="pals">${Object.entries(PALS).map(([k, p]) => `<button data-p="${k}" aria-pressed="${S.view.pal === k}">${p.n}<i style="background:linear-gradient(90deg,${p[db.mode === 'dark' ? 'd' : 'l'].join()})"></i></button>`).join('')}</div>`; }
+const tile = (l, i) => `<i><b style="background:${l[3]}"></b><b style="background:${l[4]}"></b></i>`, isLook = ([l, m, , , , t = '']) => db.look === l && db.mode === m && db.tone === t;
+/* Drei Farbwelten zum Anklicken in der Kopfzeile: Light, Dark, Blueprint. Ist eine andere aktiv, steht sie an dritter Stelle */
+function quick() { const on = LOOKS.findIndex(isLook), Q = [0, 1, [0, 1].includes(on) || on < 0 ? 9 : on]; $('#quick').innerHTML = Q.map(i => `<button data-i="${i}" aria-pressed="${i === on}" aria-label="${LOOKS[i][2]}" title="${LOOKS[i][2]}">${tile(LOOKS[i])}</button>`).join(''); }
+function setLook(i) { const q = LOOKS[i]; [db.look, db.mode] = q; db.tone = q[5] || ''; }
+function lookPop() { $('#lookpop').innerHTML = `<h2>Appearance</h2><div class="sw">${LOOKS.map((l, i) => `<button data-i="${i}" aria-pressed="${isLook(l)}">${tile(l)}${l[2]}</button>`).join('')}</div><h2>Flow colors</h2><div class="pals">${Object.entries(PALS).map(([k, p]) => `<button data-p="${k}" aria-pressed="${S.view.pal === k}">${p.n}<i style="background:linear-gradient(90deg,${p[db.mode === 'dark' ? 'd' : 'l'].join()})"></i></button>`).join('')}</div>`; }
 /* ---------- Bibliothek ---------- */
 function thumb(d) { const P = d.shapes.filter(s => s.pts.length > 2).map(s => ({ s, p: outline(s.pts, 5) })); if (!P.length) return '<svg viewBox="0 0 58 34"></svg>'; const B = bbox(P.map(a => a.p)), m = Math.max(B.w / 54, B.h / 30, 1e-6), w = 58 * m, h = 34 * m, x = (B.x0 + B.x1 - w) / 2, y = -(B.y0 + B.y1 + h) / 2; return `<svg viewBox="${x} ${y} ${w} ${h}" aria-hidden="true">${P.filter(a => !(a.s.ghost && !a.s.wheel)).map(a => `<path class="${a.s.cut ? 'x' : a.s.ghost ? 'g' : ''}" d="M${a.p.map(q => q[0].toFixed(4) + ' ' + (-q[1]).toFixed(4)).join('L')}Z"/>`).join('')}</svg>`; }
 function library() {
@@ -1234,7 +1275,7 @@ function objbar() {
   const o = $('#obj'); if (stage === 'draw') { o.innerHTML = `<h2>${esc(ed.des.name)}</h2><span class="mute sm">saved automatically</span><span class="sp"></span><button class="pri" id="totest">${ret != null ? 'Back to comparison' : 'Test in the wind'}</button>`; $('#totest').onclick = () => { if (!ed.solid()) return toast('Draw a shape first.'); if (ret == null) return go('test'); const k = ret, id = ed.des.id, keep = db.back; ret = null; ed.commit(); if (k) { db.b = id; db.cur = keep; } else db.cur = id; go('duel'); }; return; }
   const d = design(db.cur), duo = stage === 'duel', W = WHERE(); o.innerHTML = (duo ? `<div class="slots" role="group" aria-label="Compared designs">${[0, 1].map(i => { const x = design(inSlot(i)); return `<div class="slot s${i}" data-on="${slot === i}"><button data-slot="${i}" aria-pressed="${slot === i}"><i>${W[i]}</i><b>${esc(x.name)}</b></button><button class="ed" data-ed="${i}">${own(x.id) ? 'Edit' : 'Edit a copy'}</button></div>`; }).join('')}</div><button id="cmp">End comparison</button>` : `<h2>${esc(d.name)}</h2><button id="edt">${own(d.id) ? 'Edit shape' : 'Edit a copy'}</button><button id="cmp">Compare</button>`) + `<span class="sp"></span><button id="xp" aria-pressed="${db.xp}">Expert settings</button>`; drop();
   $('#cmp').onclick = () => duo ? go('test') : duel(d); if ($('#edt')) $('#edt').onclick = () => go('draw', own(d.id) ? d : clone(d, d.name + ' copy')); $('#xp').onclick = () => { db.xp = !db.xp; save(); panel(); objbar(); form(); if (db.xp && PHONE.matches) $('#set').scrollIntoView({ block: 'start', behavior: 'smooth' }); };
-  o.querySelectorAll('[data-slot]').forEach(b => b.onclick = () => { slot = +b.dataset.slot; objbar(); library(); }); o.querySelectorAll('[data-ed]').forEach(b => b.onclick = () => { const i = +b.dataset.ed, x = design(inSlot(i)); db.back = db.cur; const y = own(x.id) ? x : clone(x, x.name + ' copy'); go('draw', y); ret = i; objbar(); });
+  o.querySelectorAll('[data-slot]').forEach(b => b.onclick = () => { slot = +b.dataset.slot; if (db.ui.l0) { db.ui.l0 = 0; layout(); } objbar(); library(); }); o.querySelectorAll('[data-ed]').forEach(b => b.onclick = () => { const i = +b.dataset.ed, x = design(inSlot(i)); db.back = db.cur; const y = own(x.id) ? x : clone(x, x.name + ' copy'); go('draw', y); ret = i; objbar(); });
 }
 $('#xclose').onclick = () => { db.xp = false; save(); panel(); objbar(); if (PHONE.matches) scrollTo(0, 0); };
 
@@ -1327,7 +1368,7 @@ function run() {
 /* Fallen lassen und Abspieltempo: im Bild neben der Fallhöhe, im Vollbild und am Handy in der Spalte */
 const fallctl = document.createElement('div'); fallctl.id = 'fallctl'; fallctl.innerHTML = `<div class="pace"><input type="range" data-k="play" min="-2" max="2" step="1" aria-label="Playback speed"><div aria-hidden="true"><span>¼×</span><span>½×</span><span>1×</span><span>2×</span><span>4×</span></div></div><button class="pri drop"></button>`; fallctl.querySelector('.drop').onclick = act;
 function drop() {
-  const t = tuns[0]; if (S.scene !== 'fall' || stage === 'draw' || !t) return fallctl.remove(); const z = document.body.classList.contains('zen') || PHONE.matches || LAND.matches || FLACH.matches || stage === 'duel' && ENG.matches, home = z ? $('#view') : tuns[tuns.length - 1].el; if (fallctl.parentNode !== home) z ? home.prepend(fallctl) : home.append(fallctl);
+  const t = tuns[0]; if (S.scene !== 'fall' || stage === 'draw' || !t) return fallctl.remove(); const z = document.body.classList.contains('zen') || PHONE.matches || LAND.matches || (FLACH.matches || stage === 'duel' && ENG.matches) && !db.ui.v0, home = z ? $('#view') : tuns[tuns.length - 1].el; if (fallctl.parentNode !== home) z ? home.prepend(fallctl) : home.append(fallctl);
   fallctl.querySelector('.drop').textContent = t.state === 'bereit' ? 'Drop' : 'Again'; fallctl.querySelector('input').value = S.play;
 }
 /* Extras in der rechten Spalte */
@@ -1439,9 +1480,9 @@ const GLOSS = {
   Cd: ['Drag coefficient Cd', 'How much drag the shape itself causes, largely independent of size and speed. Lower is better. Typical values are 0.3 for sports cars, 0.5 for boxy off-roaders and 0.7 to 1.1 for formula cars. Formula cars are that high because open wheels shed a lot of vortices and wings pay for downforce with drag. Their frontal area is small, though.'],
   Cl: ['Lift coefficient Cl', 'Positive: the air lifts the object. Negative: it pushes the object down.'], Drag: ['Drag', 'The force with which the air slows the object. Twice the speed means four times the drag.'], Lift: ['Lift', 'The upward part of the air force.'], Downforce: ['Downforce', 'The air presses the object onto the ground. Race cars use it for grip in corners.'], 'Lift (+/−)': ['Lift or downforce', 'A plus lifts the object, a minus presses it down.'],
   'Air power': ['Power to overcome drag', 'The power it takes just to push through the air at this speed.'], Reynolds: ['Reynolds number', 'Ratio of inertia to viscosity. Low means smooth flow, like honey. High means turbulent flow.'], 'Top speed': ['Top speed', 'The speed at which engine power just matches air and rolling resistance. Headwind is included.'], 'Lift-to-drag': ['Lift-to-drag ratio', 'Lift divided by drag. A good glider reaches 50, a brick about zero.'], 'Vortices/s': ['Vortices per second', 'How many pairs of vortices the object sheds per second. On overhead wires you can hear it as a hum.'], Strouhal: ['Strouhal number', 'Vortex frequency times object height, divided by speed. About 0.2 for a cylinder.'], 'Air braking': ['Drag compared to weight', 'How much of the weight the air carries. At 100% the object stops accelerating.'], 'Terminal speed': ['Terminal speed', 'In this position the object never falls faster than this, however high the drop.'], Energy: ['Impact energy', 'Kinetic energy at the moment of impact. Twice the speed means four times the energy.'] };
-function hidePops() { document.querySelectorAll('.exp').forEach(x => x.remove()); $('#lookpop').hidden = true; $('#look').setAttribute('aria-expanded', 'false'); }
+function hidePops() { document.querySelectorAll('.exp').forEach(x => x.remove()); for (const [p, b] of [['#lookpop', '#look'], ['#genpop', '#gen']]) { $(p).hidden = true; $(b).setAttribute('aria-expanded', 'false'); } }
 $('#figs').addEventListener('click', e => { const b = e.target.closest('[data-ex]'), g = b && GLOSS[b.dataset.ex]; const old = document.querySelector('.exp'); hidePops(); if (!g || (old && old.dataset.k === b.dataset.ex)) return; const r = b.getBoundingClientRect(), x = document.createElement('div'); x.className = 'exp panel'; x.dataset.k = b.dataset.ex; x.innerHTML = `<b>${g[0]}</b>${g[1]}`; document.body.append(x); x.style.left = clamp(r.left, 12, innerWidth - x.offsetWidth - 12) + 'px'; x.style.top = Math.max(8, r.top - x.offsetHeight - 8) + 'px'; });
-document.addEventListener('pointerdown', e => { if (!e.target.closest('.exp,.pop,#look,#figs')) hidePops(); });
+document.addEventListener('pointerdown', e => { if (!e.target.closest('.exp,.pop,#look,#gen,#figs')) hidePops(); });
 /* Vergleich in einem Satz */
 function verdict() {
   const v = $('#verdict'), [a, b] = tuns, W = WHERE(), nm = t => `<b class="s${tuns.indexOf(t)}">${esc(t.des.name)}${a.des.name === b.des.name ? ' ' + W[tuns.indexOf(t)].toLowerCase() : ''}</b>`, put = s => { if (v.last !== s) v.innerHTML = v.last = s; }; if (!b || a.fall || !a.des || !b.des) { v.hidden = true; return; } v.hidden = false;
@@ -1577,24 +1618,46 @@ $('#shot').onclick = () => {
 function legendInto(g, t, right, top, D) { const [n, col, a, m, b, at] = t.scaleBar, w = 226 * D, x = right - w - 10 * D, y = top + 10 * D, st = col.match(/(#[0-9a-f]{3,8}|rgba?\([^)]*\))(\s+[\d.]+%)?/gi) || []; g.save(); g.globalAlpha = .9; g.fillStyle = T.panel; g.fillRect(x, y, w, 48 * D); g.globalAlpha = 1; const G = g.createLinearGradient(x + 10 * D, 0, x + w - 10 * D, 0); st.forEach((q, i) => { const p = q.match(/([\d.]+)%$/); G.addColorStop(p ? p[1] / 100 : i / Math.max(1, st.length - 1), q.replace(/\s+[\d.]+%$/, '')); }); g.fillStyle = G; g.fillRect(x + 10 * D, y + 20 * D, w - 20 * D, 7 * D); g.font = `500 ${12 * D}px ${T.font}`; g.fillStyle = T.ink; g.fillText(n, x + 10 * D, y + 11 * D); g.fillText(a, x + 10 * D, y + 37 * D); g.textAlign = 'right'; g.fillText(b, x + w - 10 * D, y + 37 * D); g.textAlign = 'center'; g.fillText(m, x + 10 * D + (w - 20 * D) * at / 100, y + 37 * D); g.restore(); }
 $('#exp').onclick = () => { if (!db.designs.length) return toast('You have no designs to export yet.'); saveFile('Flowsimetric-Designs.json', new Blob([JSON.stringify({ app: 'flowsimetric', designs: db.designs }, null, 1)], { type: 'application/json' })); }; $('#imp').onclick = () => $('#file').click();
 $('#file').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { const j = JSON.parse(await f.text()); let n = 0, leer = 0; const flaeche = P => { const x = P.map(p => +p.x), y = P.map(p => +p.y), w = Math.max(...x) - Math.min(...x), h = Math.max(...y) - Math.min(...y); return w > 0 && h > 0 && Math.abs(polyArea(outline(P))) > 1e-4 * w * h; }; for (const d of j.designs || []) { const s = (d.shapes || []).filter(s => Array.isArray(s.pts) && s.pts.length > 2 && s.pts.every(p => isFinite(p.x) && isFinite(p.y)) && flaeche(s.pts)).map(s => ({ pts: s.pts.map(p => ({ x: +p.x, y: +p.y, c: p.c ? 1 : 0 })), cut: !!s.cut, ghost: !!s.ghost, wheel: !!s.wheel, glass: s.glass ? true : undefined, grp: s.grp ? String(s.grp).slice(0, 12) : undefined })); if (!s.some(s => !s.cut && !s.ghost)) { leer++; continue; } db.designs.unshift({ id: uid(), name: String(d.name || 'Import').slice(0, 40), width: Math.max(.001, +d.width || 1), mass: Math.max(.0001, +d.mass || 1), power: +d.power || undefined, ride: +d.ride || 0, car: !!d.car, face: +d.face || undefined, ref: d.ref === 'L' ? 'L' : undefined, shapes: s, massSet: 2 }); n++; } save(); library(); toast(n ? (n > 1 ? num(n, 0) + ' designs loaded.' : (PHONE.matches ? 'Design loaded.' : 'Design loaded. Find it on the left under “My designs”.')) : leer ? 'The designs in this file have no solid shape, so nothing was loaded.' : 'This file contains no designs.'); } catch { toast('This file could not be read. Please choose a Flowsimetric export.'); } };
-$('#look').onclick = () => { const h = $('#lookpop').hidden; hidePops(); if (h) { $('#lookpop').hidden = false; $('#look').setAttribute('aria-expanded', 'true'); lookPop(); } };
-$('#lookpop').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.i) { const q = LOOKS[b.dataset.i]; [db.look, db.mode] = q; db.tone = q[5] || ''; } else S.view.pal = b.dataset.p; theme(); tags(); };
+const pop = (p, b) => { const h = $(p).hidden; hidePops(); if (h) { $(p).hidden = false; $(b).setAttribute('aria-expanded', 'true'); } return h; };
+$('#look').onclick = () => { if (pop('#lookpop', '#look')) lookPop(); }; $('#gen').onclick = () => pop('#genpop', '#gen');
+$('#genpop').addEventListener('click', e => { if (!e.target.closest('button')) return; hidePops(); if (e.target.id === 'look2') $('#look').onclick(); });
+$('#quick').onclick = e => { const b = e.target.closest('button'); if (!b) return; hidePops(); setLook(b.dataset.i); theme(); tags(); };
+$('#lookpop').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.i) setLook(b.dataset.i); else S.view.pal = b.dataset.p; theme(); tags(); };
+/* Seiten: am Rand ziehen ändert die Breite, ein Klick blendet die Seite aus und wieder ein. l Bibliothek, v Auswahl rechts, x Expert settings, r Regler unter dem Bild.
+   db.ui merkt sich die Breite (l, v, x) und was ausgeblendet ist (l0, v0, r0) */
+const SIDE = { l: ['Designs', 160, 420], v: ['Scene and view', 150, 340], x: ['Expert settings', 280, 520] };
+function layout() {
+  const u = db.ui, b = document.body; for (const k in SIDE) u[k + '0'] ? b.style.setProperty('--w' + k, '0px') : u[k] ? b.style.setProperty('--w' + k, `min(${u[k]}px,38vw)`) : b.style.removeProperty('--w' + k);
+  for (const k of ['l0', 'v0', 'r0']) b.classList.toggle(k, !!u[k]);
+  document.querySelectorAll('.grip').forEach(g => { const k = g.dataset.side, n = SIDE[k][0], off = u[k + '0']; g.setAttribute('aria-expanded', !off); g.setAttribute('aria-label', (off ? 'Show ' : 'Hide ') + n); g.title = off ? 'Click to show' : 'Click to hide, drag to resize'; });
+  const f = $('#fold'); f.setAttribute('aria-expanded', !u.r0); f.title = u.r0 ? 'Show controls' : 'Hide controls'; f.setAttribute('aria-label', f.title); drop(); save();
+}
+function flip(k) { if (k === 'x') return $('#xclose').click(); db.ui[k + '0'] = db.ui[k + '0'] ? 0 : 1; layout(); fitEd(); }
+document.querySelectorAll('.grip').forEach(g => {
+  const k = g.dataset.side, box = { l: '#lib', v: '#view', x: '#set' }[k], [, lo, hi] = SIDE[k]; let d = null;
+  g.addEventListener('pointerdown', e => { if (e.button) return; const r = $(box).getBoundingClientRect(); d = { x: e.clientX, w: db.ui[k + '0'] ? 0 : r.width, go: false }; g.setPointerCapture(e.pointerId); });
+  g.addEventListener('pointermove', e => { if (!d) return; const m = e.clientX - d.x; if (!d.go && Math.abs(m) < 5) return; d.go = true; g.classList.add('go'); const w = d.w + (k === 'l' ? m : -m); if (k !== 'x') db.ui[k + '0'] = w < lo * .6 ? 1 : 0; if (w >= lo * .6) db.ui[k] = Math.round(clamp(w, lo, hi)); layout(); });
+  const end = e => { if (!d) return; const go = d.go; d = null; g.classList.remove('go'); if (go) { g.dataset.zog = 1; setTimeout(() => delete g.dataset.zog, 60); fitEd(); } }; g.addEventListener('pointerup', end); g.addEventListener('pointercancel', end);
+  g.onclick = () => g.dataset.zog || flip(k); g.onkeydown = e => { const s = { ArrowLeft: -20, ArrowRight: 20 }[e.key]; if (!s || db.ui[k + '0']) return; e.preventDefault(); db.ui[k] = Math.round(clamp($(box).getBoundingClientRect().width + (k === 'l' ? s : -s), lo, hi)); layout(); fitEd(); };
+});
+$('#fold').onclick = () => flip('r');
 /* Vollbild: Das Bild füllt den ganzen Schirm, die Bedienung schwebt darüber und blendet sich aus */
 let idleT; const wake = () => { document.body.classList.remove('idle'); clearTimeout(idleT); if (document.body.classList.contains('zen')) idleT = setTimeout(() => { if (!document.querySelector((matchMedia('(hover:hover)').matches ? '#run:hover,#bar:hover,#view:hover,' : '') + '#run :focus-visible,#bar :focus-visible,#view :focus-visible') && !(ed.drag || ed.raw)) document.body.classList.add('idle'); else wake(); }, 2600); };
 function unzen() { document.body.classList.remove('zen', 'idle'); clearTimeout(idleT); if (document.fullscreenElement) document.exitFullscreen().catch(() => { }); fitEd(); drop(); }
 new ResizeObserver(() => document.body.style.setProperty('--dock', $('#run').offsetHeight + 'px')).observe($('#run'));
+/* Handy quer: die Objektknöpfe beginnen gleich neben den Schritten */ const objLeft = () => document.body.style.setProperty('--ol', $('#stage').getBoundingClientRect().right + 8 + 'px'); new ResizeObserver(objLeft).observe($('#stage')); new ResizeObserver(objLeft).observe($('header'));
 const fitEd = () => { if (stage === 'draw') requestAnimationFrame(() => ed.fit()); };
 $('#zen').onclick = () => { hidePops(); document.body.classList.add('zen'); drop(); try { document.documentElement.requestFullscreen?.()?.catch(() => { }); } catch { } wake(); fitEd(); };
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && document.body.classList.contains('zen')) unzen(); }); for (const n of ['pointermove', 'pointerdown', 'keydown']) document.addEventListener(n, wake, { passive: true });
 document.addEventListener('keydown', e => { if (e.target.matches('input,select,textarea')) return; if (e.key === 'Escape') { unzen(); hidePops(); } if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && stage === 'draw') { e.preventDefault(); return ed.undo(e.shiftKey ? 1 : -1); } if (stage === 'draw') return ed.key(e); if (e.key === ' ' && !e.target.matches('button,.item')) { e.preventDefault(); act(); } const k = Object.keys(FLD)[+e.key - 1]; if (k && !e.ctrlKey && !e.metaKey) field(k === S.view.field ? 'leer' : k); });
 
 /* Handys nehmen der Seite im Hintergrund gern die Grafik weg: beim Zurückkommen neu laden, Designs und Einstellungen sind gespeichert */
-document.addEventListener('visibilitychange', () => { if (document.hidden) Store.save({ rev: 8, tone: db.tone, S, designs: db.designs, cur: db.cur, b: db.b, best: db.best, look: db.look, mode: db.mode, xp: db.xp, open: db.open }); else setTimeout(() => { if (tuns.some(t => t.flow.gl.isContextLost())) location.reload(); }, 400); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) Store.save({ rev: 8, tone: db.tone, S, designs: db.designs, cur: db.cur, b: db.b, best: db.best, look: db.look, mode: db.mode, xp: db.xp, open: db.open, ui: db.ui }); else setTimeout(() => { if (tuns.some(t => t.flow.gl.isContextLost())) location.reload(); }, 400); });
 
 /* Hochkant am Handy: bitten zu drehen. Android kann das auf Knopfdruck selbst, sonst bleibt der Weg hochkant offen */
 let upright = false; const turn = () => { $('#turn').hidden = upright || !PHONE.matches || !TOUCH.matches; $('#turnit').hidden = !(document.documentElement.requestFullscreen && screen.orientation?.lock); };
 $('#stay').onclick = () => { upright = true; turn(); }; $('#turnit').onclick = async () => { try { await document.documentElement.requestFullscreen(); await screen.orientation.lock('landscape'); } catch { if (document.fullscreenElement) document.exitFullscreen().catch(() => { }); $('#turnit').hidden = true; toast('Your browser can’t rotate the screen. Please turn the phone.'); } };
-PHONE.addEventListener('change', turn); for (const q of [PHONE, LAND, ENG, FLACH]) q.addEventListener('change', () => drop()); LAND.addEventListener('change', () => { hidePops(); if (stage === 'duel') { load(); objbar(); library(); } fitEd(); scrollTo(0, 0); }); turn();
+layout(); PHONE.addEventListener('change', turn); for (const q of [PHONE, LAND, ENG, FLACH]) q.addEventListener('change', () => drop()); LAND.addEventListener('change', () => { hidePops(); if (stage === 'duel') { load(); objbar(); library(); } fitEd(); scrollTo(0, 0); }); turn();
 
 /* ---------- Takt ---------- */
 let last = 0, ft = 16.7, fr = 0, lastTel = 0;
@@ -1630,12 +1693,7 @@ window.__app = { S, db, get tuns() { return tuns; }, go, restart, load, get spf(
 
 </script><dialog id="film" aria-label="Demo video"><button>Back to the app</button><video controls playsinline preload="none" src="./film/flowsimetric.mp4"></video></dialog>
 <script>{const d=document.querySelector('#film'),v=d.querySelector('video');
-// a phone on its side has no room in the bar: there the button follows the templates
-const b=document.querySelector('header [data-film]'),c=b.cloneNode(true);document.querySelector('#lists').append(c);
-b.onclick=c.onclick=()=>{d.showModal();v.currentTime=0;v.play().catch(()=>{})};
+document.querySelector('#genpop button[data-film]').onclick=()=>{d.showModal();v.currentTime=0;v.play().catch(()=>{})};
 d.querySelector('button').onclick=()=>d.close();d.onclick=e=>{if(e.target===d)d.close()};d.onclose=()=>v.pause();
-d.addEventListener('keydown',e=>e.stopPropagation());
-// on such a phone the buttons of the design stand in the same bar: start them right after "Test", however long the name is
-const land=matchMedia('(max-width:1080px) and (max-height:500px) and (min-aspect-ratio:301/200)'),place=()=>{const o=document.querySelector('#obj'),m=document.querySelector('main');o.style.left=land.matches?document.querySelector('#stage').getBoundingClientRect().right+6-(getComputedStyle(m).position==='static'?0:m.getBoundingClientRect().left)+'px':''};
-addEventListener('resize',place);document.fonts.ready.then(place);place()}</script>
+d.addEventListener('keydown',e=>e.stopPropagation());}</script>
 </body></html>
