@@ -71,6 +71,9 @@ header .co-by{margin:0 6px 0 0;padding:6px 0 6px 14px}
 /* small phone on its side: the arrow back needs the room of the name */
 @media(max-width:780px) and (max-height:500px) and (min-aspect-ratio:301/200){header h1{display:none}}
 @media(max-width:840px) and (max-height:500px) and (min-aspect-ratio:301/200){[data-look=blau] header h1{display:none}}
+/* narrow windows: "More" makes room for it, the same list is under General, Appearance */
+@media(max-width:840px) and (max-height:500px),(min-width:821px) and (max-width:950px) and (min-height:501px){header #look{display:none}}
+@media(min-width:821px) and (max-width:950px) and (min-height:501px){header.panel{column-gap:6px}}
 </style>
 <script>fetch('./film/flowsimetric.mp4',{method:'HEAD'}).then(r=>r.ok&&document.documentElement.classList.add('has-film')).catch(()=>{})</script>
 """
