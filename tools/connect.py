@@ -2,7 +2,7 @@
 
 Run `python3 tools/connect.py` after replacing a project folder. It adds the link back to the
 homepage, the shared stylesheet, the preview tags for shared links and the right LinkedIn address.
-VortexTrace is a single full-screen app, so it gets its own few lines at the end.
+Flowsimetric is a single full-screen app, so it gets its own few lines at the end.
 Running it twice changes nothing.
 """
 import pathlib
@@ -52,9 +52,9 @@ for name, picture in PREVIEW.items():
     page.write_text(html, encoding='utf-8')
     print('connected', name)
 
-# VortexTrace: the app fills the screen, so the way back and the film sit in its top bar.
-# The film button stays hidden until vortextrace/film/vortextrace.mp4 is in the folder.
-page = ROOT / 'vortextrace' / 'index.html'
+# Flowsimetric: the app fills the screen, so the way back and the film sit in its top bar.
+# The film button stays hidden until flowsimetric/film/flowsimetric.mp4 is in the folder.
+page = ROOT / 'flowsimetric' / 'index.html'
 if page.exists():
     html = page.read_text(encoding='utf-8')
     if '/site.css' not in html:
@@ -72,9 +72,9 @@ header .co-by{margin:0 6px 0 0;padding:6px 0 6px 14px}
 @media(max-width:700px) and (max-height:500px) and (min-aspect-ratio:301/200){#zen{display:none}}
 @media not all and (max-width:1080px) and (max-height:500px) and (min-aspect-ratio:301/200){#lists [data-film]{display:none}}
 </style>
-<script>fetch('./film/vortextrace.mp4',{method:'HEAD'}).then(r=>r.ok&&document.documentElement.classList.add('has-film')).catch(()=>{})</script>
+<script>fetch('./film/flowsimetric.mp4',{method:'HEAD'}).then(r=>r.ok&&document.documentElement.classList.add('has-film')).catch(()=>{})</script>
 """
-        film = """<dialog id="film" aria-label="Demo video"><button>Back to the app</button><video controls playsinline preload="none" src="./film/vortextrace.mp4"></video></dialog>
+        film = """<dialog id="film" aria-label="Demo video"><button>Back to the app</button><video controls playsinline preload="none" src="./film/flowsimetric.mp4"></video></dialog>
 <script>{const d=document.querySelector('#film'),v=d.querySelector('video');
 // a phone on its side has no room in the bar: there the button follows the templates
 const b=document.querySelector('header [data-film]'),c=b.cloneNode(true);document.querySelector('#lists').append(c);
@@ -88,6 +88,6 @@ addEventListener('resize',place);document.fonts.ready.then(place);place()}</scri
         by = f'<a class="co-by" href="/" title="All projects by Constantin Ottner">{CHEVRON}<span>by Constantin Ottner</span></a>'
         for old, new in ((r'</head>', head + '</head>'), (r'<header\b.*?</h1>', None), (r'<button id="shot">', '<button data-film>Demo video</button><button id="shot">'), (r'</body>', film + '</body>')):
             html, found = re.subn(old, lambda m: new or m[0] + by, html, count=1, flags=re.S)
-            assert found, f'vortextrace: {old} not found'
+            assert found, f'flowsimetric: {old} not found'
     page.write_text(html, encoding='utf-8')
-    print('connected vortextrace')
+    print('connected flowsimetric')
