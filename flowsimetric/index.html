@@ -303,7 +303,7 @@ main:not(.draw)>#say{display:none}#stages,#stages.duo,#stages.duo.side{min-heigh
 #view h3{font-size:13px;padding-bottom:3px;border-bottom-width:1px}#view h3:not(:first-child){margin-top:9px}#view .drop+h3:not(:first-child){margin-top:0}.panel .opt button,[data-look=blau] .panel .opt button{min-height:31px;padding:5px 2px 5px 9px;font-size:13px}.opt small{display:none}
 #view #fallctl .drop{min-height:38px;font-size:14px}
 /* Regler und Messwerte in je einer Zeile */
-main>#run{padding:0}#run .grp,#run .grp:has(>:nth-child(4)),#run .grp:has(>:nth-child(5)){display:flex;flex-flow:row nowrap;gap:18px;overflow-x:auto;scrollbar-width:none}#run .grp>*{flex:1 0 128px;min-width:0}.sl{gap:0 6px}.sl label,.sl output,.sl.big output{font-size:12.5px;line-height:1.25;white-space:nowrap}.sl.big output{font-weight:700}#run input[type=range]{height:24px!important}#run input[type=range]::-webkit-slider-thumb{width:18px;height:20px;margin-top:-8.5px}#run input[type=range]::-moz-range-thumb{width:18px;height:20px}#run .sl{padding-top:2px}
+main>#run{padding:0}#run .grp,#run .grp:has(>:nth-child(4)),#run .grp:has(>:nth-child(5)){display:flex;flex-flow:row nowrap;gap:18px;overflow-x:auto;scrollbar-width:none}#run .grp>*{flex:1 1 128px;min-width:104px}.sl{gap:0 6px}.sl label,.sl output,.sl.big output{font-size:12.5px;line-height:1.25;white-space:nowrap}.sl.big output{font-weight:700}#run input[type=range]{height:24px!important}#run input[type=range]::-webkit-slider-thumb{width:18px;height:20px;margin-top:-8.5px}#run input[type=range]::-moz-range-thumb{width:18px;height:20px}#run .sl{padding-top:2px}
 main>#tele,#tele:has(.has2),#tele:has(#verdict:not([hidden])){display:block;height:auto!important;padding:5px 0 0}#chart{display:none}#verdict{font-size:12.5px;white-space:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 0 3px}
 #figs,#figs:has(.has2){display:flex;gap:16px;overflow-x:auto;scrollbar-width:none}.fig,.panel button.fig{flex:none;min-height:0;padding:0;display:grid;grid-template-columns:auto auto;gap:0 8px;text-align:left;justify-content:start}.fig span{grid-column:1/-1;font-size:11.5px;line-height:1.25}.fig b{font-size:14.5px;line-height:1.2}
 /* im Bild */
@@ -383,6 +383,9 @@ main:not(.draw)>#run{margin-top:4px}body.r0:not(.zen) main:not(.draw)>#run{displ
 @media(max-width:600px) and (max-height:500px) and (min-aspect-ratio:301/200){#quick{display:none}}
 @media(max-width:780px) and (max-height:500px) and (min-aspect-ratio:301/200){[data-look=blau] #quick{display:none}}
 @media(max-width:920px) and (max-height:500px) and (min-aspect-ratio:301/200){[data-look=blau] header button,[data-look=blau] #obj button{font-size:12px;padding-inline:6px;letter-spacing:-.03em}}
+/* Schmales Bild (Spalten breit gezogen): Drop über dem Tempo-Regler */
+@media(min-width:821px) and (min-height:501px),(min-width:1081px){.tun{container-type:inline-size}}
+@container (max-width:470px){.tun #fallctl{flex-direction:column-reverse;align-items:flex-end;gap:8px}}
 
 </style><link rel="stylesheet" href="/site.css">
 <style>
@@ -1199,7 +1202,7 @@ if (this.note) a.push([0, 0, this.note, T.mute]);
 function arrow(g, x0, y0, x1, y1, col, w, h) { const d = Math.hypot(x1 - x0, y1 - y0); if (d < 2) return; h = Math.min(h, d); const a = (x1 - x0) / d, b = (y1 - y0) / d, bx = x1 - a * h, by = y1 - b * h; g.strokeStyle = g.fillStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(x0, y0); g.lineTo(bx, by); g.stroke(); g.beginPath(); g.moveTo(x1, y1); g.lineTo(bx - b * h * .5, by + a * h * .5); g.lineTo(bx + b * h * .5, by - a * h * .5); g.fill(); }
 function label(g, T, x, y, s) { g.lineWidth = 4 * (Math.min(window.devicePixelRatio || 1, 2)); g.strokeStyle = T.stageCss; g.strokeText(s, x, y); g.fillStyle = T.ink; g.fillText(s, x, y); }
 /* Handy hochkant (PHONE) und quer (LAND): gleiche Bedingungen wie in style.css. TOUCH: Bedienung mit dem Finger */
-const PHONE = matchMedia('(max-width:640px) and (max-aspect-ratio:3/2)'), LAND = matchMedia('(max-width:1080px) and (max-height:500px) and (min-aspect-ratio:301/200)'), ENG = matchMedia('(min-width:821px) and (max-width:1080px) and (min-height:501px)'), FLACH = matchMedia('(min-width:821px) and (max-width:1080px) and (min-height:501px) and (max-height:640px)'), TOUCH = matchMedia('(pointer:coarse)');
+const PHONE = matchMedia('(max-width:640px) and (max-aspect-ratio:3/2)'), LAND = matchMedia('(max-width:1080px) and (max-height:500px) and (min-aspect-ratio:301/200)'), FLACH = matchMedia('(min-width:821px) and (max-width:1080px) and (min-height:501px) and (max-height:640px)'), TOUCH = matchMedia('(pointer:coarse)');
 const num = (x, d = 1) => !isFinite(x) ? '–' : x.toLocaleString('en-GB', { minimumFractionDigits: d, maximumFractionDigits: d }).replace(/^-(?=[0,.]*$)/, '').replace('-', '−');
 const sig = x => { const a = Math.abs(x); if (!a) return '0'; return num(x, a >= 100 ? 0 : a >= 10 ? 1 : a >= 1 ? 2 : a >= .01 || a === 0 ? 3 : 5); };
 const fmtN = f => !f ? '0 N' : Math.abs(f) >= 1e3 ? num(f / 1e3, Math.abs(f) >= 1e4 ? 1 : 2) + ' kN' : Math.abs(f) >= 1 ? num(f, Math.abs(f) < 100 ? 1 : 0) + ' N' : num(f * 1e3, Math.abs(f) < .01 ? 3 : 1) + ' mN';
@@ -1265,7 +1268,7 @@ function go(s, d) {
   if (PHONE.matches && (was === 'draw') !== (s === 'draw')) scrollTo(0, 0); stage = s; shape(false); probing = false; document.querySelectorAll('#stage button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.s === 'draw') === (s === 'draw'))); const w = s === 'draw'; $('#edit').hidden = !w; $('#view').hidden = w; $('main').classList.toggle('draw', w); $('#stages').hidden = $('#tele').hidden = w; panel();
   library(); objbar(); bar(); run(); if (w) { form(); ed.size(); ed.fit(); return; } load(); form();
 }
-function panel() { const on = db.xp && stage !== 'draw'; $('#set').hidden = !on; document.body.classList.toggle('xp', on); }
+function panel() { const on = db.xp && stage !== 'draw'; $('#set').hidden = !on; document.body.classList.toggle('xp', on); widths(); }
 $('#stage').onclick = e => { const s = e.target.dataset.s; if (s && (s === 'draw') !== (stage === 'draw')) s === 'test' && ret != null ? $('#totest').click() : go(s); }; $('#new').onclick = () => go('draw', blank());
 /* Vergleich: Feld A und B, jedes mit eigener Farbe; ein Klick links belegt das markierte Feld */
 let slot = 1, ret = null; const beside = () => S.scene === 'fall' || LAND.matches; /* quer am Handy ist nebeneinander mehr Platz */ const WHERE = () => beside() ? ['Left', 'Right'] : ['Top', 'Bottom'], inSlot = i => i ? db.b : db.cur;
@@ -1367,8 +1370,8 @@ function run() {
 }
 /* Fallen lassen und Abspieltempo: im Bild neben der Fallhöhe, im Vollbild und am Handy in der Spalte */
 const fallctl = document.createElement('div'); fallctl.id = 'fallctl'; fallctl.innerHTML = `<div class="pace"><input type="range" data-k="play" min="-2" max="2" step="1" aria-label="Playback speed"><div aria-hidden="true"><span>¼×</span><span>½×</span><span>1×</span><span>2×</span><span>4×</span></div></div><button class="pri drop"></button>`; fallctl.querySelector('.drop').onclick = act;
-function drop() {
-  const t = tuns[0]; if (S.scene !== 'fall' || stage === 'draw' || !t) return fallctl.remove(); const z = document.body.classList.contains('zen') || PHONE.matches || LAND.matches || (FLACH.matches || stage === 'duel' && ENG.matches) && !db.ui.v0, home = z ? $('#view') : tuns[tuns.length - 1].el; if (fallctl.parentNode !== home) z ? home.prepend(fallctl) : home.append(fallctl);
+function drop() { widths();
+  const t = tuns[0]; if (S.scene !== 'fall' || stage === 'draw' || !t) return fallctl.remove(); const z = document.body.classList.contains('zen') || PHONE.matches || LAND.matches || (FLACH.matches || tuns[tuns.length - 1].el.offsetWidth < 300) && !db.ui.v0, home = z ? $('#view') : tuns[tuns.length - 1].el; if (fallctl.parentNode !== home) z ? home.prepend(fallctl) : home.append(fallctl);
   fallctl.querySelector('.drop').textContent = t.state === 'bereit' ? 'Drop' : 'Again'; fallctl.querySelector('input').value = S.play;
 }
 /* Extras in der rechten Spalte */
@@ -1626,8 +1629,17 @@ $('#lookpop').onclick = e => { const b = e.target.closest('button'); if (!b) ret
 /* Seiten: am Rand ziehen ändert die Breite, ein Klick blendet die Seite aus und wieder ein. l Bibliothek, v Auswahl rechts, x Expert settings, r Regler unter dem Bild.
    db.ui merkt sich die Breite (l, v, x) und was ausgeblendet ist (l0, v0, r0) */
 const SIDE = { l: ['Designs', 160, 420], v: ['Scene and view', 150, 340], x: ['Expert settings', 280, 520] };
+/* Das Bild behält eine Mindestbreite. Reicht der Platz nicht, werden die Spalten nur in der Anzeige schmaler, db.ui behält die gewünschte Breite */
+function widths() {
+  const u = db.ui, b = document.body, xp = b.classList.contains('xp'), W = innerWidth, slim = W <= 1320, tight = xp && W <= 1180, on = { l: !u.l0 && !tight, v: !u.v0 && stage !== 'draw', x: xp }, std = { l: slim ? 204 : 232, v: 184, x: tight ? 300 : slim ? 340 : 372 }, w = {};
+  for (const k in SIDE) w[k] = on[k] ? u[k] || std[k] : 0;
+  const pic = stage === 'duel' && S.scene === 'fall' ? 480 : 380, over = w.l + w.v + w.x + pic + 28 + 18 + (tight ? 16 : xp ? 32 : 16) - W, own = Object.keys(SIDE).some(k => on[k] && u[k]);
+  if (own && over > 0) { const room = Object.keys(SIDE).reduce((a, k) => a + Math.max(0, w[k] - SIDE[k][1]), 0), f = room ? Math.min(1, over / room) : 0; for (const k in SIDE) w[k] -= f * Math.max(0, w[k] - SIDE[k][1]); }
+  for (const k in SIDE) u[k + '0'] ? b.style.setProperty('--w' + k, '0px') : own && on[k] ? b.style.setProperty('--w' + k, Math.floor(w[k]) + 'px') : b.style.removeProperty('--w' + k);
+}
+addEventListener('resize', () => { drop(); });
 function layout() {
-  const u = db.ui, b = document.body; for (const k in SIDE) u[k + '0'] ? b.style.setProperty('--w' + k, '0px') : u[k] ? b.style.setProperty('--w' + k, `min(${u[k]}px,38vw)`) : b.style.removeProperty('--w' + k);
+  const u = db.ui, b = document.body; widths();
   for (const k of ['l0', 'v0', 'r0']) b.classList.toggle(k, !!u[k]);
   document.querySelectorAll('.grip').forEach(g => { const k = g.dataset.side, n = SIDE[k][0], off = u[k + '0']; g.setAttribute('aria-expanded', !off); g.setAttribute('aria-label', (off ? 'Show ' : 'Hide ') + n); g.title = off ? 'Click to show' : 'Click to hide, drag to resize'; });
   const f = $('#fold'); f.setAttribute('aria-expanded', !u.r0); f.title = u.r0 ? 'Show controls' : 'Hide controls'; f.setAttribute('aria-label', f.title); drop(); save();
@@ -1657,7 +1669,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) Store
 /* Hochkant am Handy: bitten zu drehen. Android kann das auf Knopfdruck selbst, sonst bleibt der Weg hochkant offen */
 let upright = false; const turn = () => { $('#turn').hidden = upright || !PHONE.matches || !TOUCH.matches; $('#turnit').hidden = !(document.documentElement.requestFullscreen && screen.orientation?.lock); };
 $('#stay').onclick = () => { upright = true; turn(); }; $('#turnit').onclick = async () => { try { await document.documentElement.requestFullscreen(); await screen.orientation.lock('landscape'); } catch { if (document.fullscreenElement) document.exitFullscreen().catch(() => { }); $('#turnit').hidden = true; toast('Your browser can’t rotate the screen. Please turn the phone.'); } };
-layout(); PHONE.addEventListener('change', turn); for (const q of [PHONE, LAND, ENG, FLACH]) q.addEventListener('change', () => drop()); LAND.addEventListener('change', () => { hidePops(); if (stage === 'duel') { load(); objbar(); library(); } fitEd(); scrollTo(0, 0); }); turn();
+layout(); PHONE.addEventListener('change', turn); for (const q of [PHONE, LAND, FLACH]) q.addEventListener('change', () => drop()); LAND.addEventListener('change', () => { hidePops(); if (stage === 'duel') { load(); objbar(); library(); } fitEd(); scrollTo(0, 0); }); turn();
 
 /* ---------- Takt ---------- */
 let last = 0, ft = 16.7, fr = 0, lastTel = 0;
