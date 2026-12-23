@@ -406,7 +406,7 @@ main:not(.draw)>#run{margin-top:4px}body.r0:not(.zen) main:not(.draw)>#run{displ
 #sethead{padding-left:14px}
 #run .sl{align-items:end;row-gap:2px}#run .sl label{line-height:22px}#run .sl output,#run .sl.big output,[data-look=blau] #run .sl.big output{font-size:18px;line-height:22px}
 @media(min-width:821px) and (min-height:501px),(min-width:1081px){
-#lists{overflow-y:scroll;padding-inline:14px 7px!important}#lib>#new{margin:14px 14px 12px}#pick{padding-inline:14px}
+#lists{overflow-y:scroll;padding-inline:14px calc(14px - var(--sb,7px))!important}#lib>#new{margin:14px 14px 12px}#pick{padding-inline:14px}
 #obj>button{min-width:104px}.item .tools button{flex:1;padding-inline:4px}.item .tools{flex-wrap:nowrap;gap:6px}
 .kv span{overflow:hidden;text-overflow:ellipsis}
 }
@@ -482,6 +482,8 @@ main>#tele,#tele:has(.has2),#tele:has(#verdict:not([hidden])){display:grid;grid-
 [data-look=labor][data-mode=light] main{--line:#b3c2b7}
 /* Schmales Bild: Ergebnis des Falls links oben, sonst liegt es über dem gelandeten Objekt */
 @container (max-width:760px){body:not(.zen) #stages:not(.duo) .tun:has(#fallctl) .card{left:10px;right:auto;top:52px;transform:none;width:216px;padding:10px 12px;font-size:13.500px;line-height:1.3}}
+/* Expert settings: „Close“ endet auf der Kante der Werte darunter, die Zeile liegt auf Höhe der Objektzeile */
+@media(min-width:821px) and (min-height:501px),(min-width:1081px){#sethead{padding:10px 14px 8px}}
 
 </style><link rel="stylesheet" href="/site.css">
 </head><body>
@@ -1781,6 +1783,7 @@ const SIDE = { l: ['Designs', 160, 420], v: ['Scene and view', 150, 340], x: ['E
 /* Das Bild behält eine Mindestbreite. Reicht der Platz nicht, werden die Spalten nur in der Anzeige schmaler, db.ui behält die gewünschte Breite */
 function widths() {
   place();
+  { const l = $('#lists'), sb = l.offsetWidth - l.clientWidth; if (l.offsetWidth) l.style.setProperty('--sb', Math.min(14, sb) + 'px'); } /* Der Scrollbalken links ist je nach Browser 0 bis 8 px breit. Die Liste beginnt trotzdem immer bei 14 px */
   const u = db.ui, b = document.body, xp = b.classList.contains('xp'), W = innerWidth, slim = W <= 1320, tight = xp && W <= 1180, on = { l: !u.l0 && !tight, v: !u.v0 && stage !== 'draw', x: xp }, std = { l: slim ? 204 : 232, v: 184, x: tight ? 300 : slim ? 340 : 372 }, w = {};
   for (const k in SIDE) w[k] = on[k] ? u[k] || std[k] : 0;
   const pic = stage === 'duel' && S.scene === 'fall' ? 480 : 380, over = w.l + w.v + w.x + pic + 28 + 18 + (tight ? 16 : xp ? 32 : 16) - W, own = Object.keys(SIDE).some(k => on[k] && u[k]);
