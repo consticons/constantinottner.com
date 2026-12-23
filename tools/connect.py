@@ -2,6 +2,7 @@
 
 Run `python3 tools/connect.py` after replacing a project folder. It adds the link back to the
 homepage, the shared stylesheet, the preview tags for shared links and the right LinkedIn address.
+Flowsimetric is a single full-screen app, so it gets its own few lines at the end.
 Running it twice changes nothing.
 """
 import pathlib
@@ -50,3 +51,41 @@ for name, picture in PREVIEW.items():
                                 f'<div class="hero early" style="color:var(--ink);font-weight:400" aria-hidden="true">{hero[1].strip()}</div></div>', 1)
     page.write_text(html, encoding='utf-8')
     print('connected', name)
+
+# Flowsimetric: the app fills the screen, so the way back sits next to its name and the film in its menu.
+# The menu entry stays hidden until flowsimetric/film/flowsimetric.mp4 is in the folder.
+page = ROOT / 'flowsimetric' / 'index.html'
+if page.exists():
+    html = page.read_text(encoding='utf-8')
+    if '/site.css' not in html:
+        icon = '' if 'rel="icon"' in html else '<link rel="icon" href="/favicon.svg" type="image/svg+xml">\n'
+        head = icon + """<link rel="stylesheet" href="/site.css">
+<style>
+html:not(.has-film) [data-film]{display:none!important}
+header .co-by{margin:0 6px 0 0;padding:6px 0 6px 14px}
+#film{width:min(1280px,94vw,calc((100dvh - 110px)*16/9));max-width:none;max-height:none;padding:0;border:0;background:none;color:#fff;overflow:visible}
+#film::backdrop{background:rgb(0 0 0/.88)}
+#film video{display:block;width:100%;aspect-ratio:16/9;background:#000;border-radius:6px}
+#film button{display:block;margin:0 0 10px auto;padding:9px 16px;border:0;border-radius:6px;background:#fff;color:#111}
+@media(max-width:1080px){header .co-by{order:-1;margin:0;padding:4px 4px 4px 0;background:none;opacity:1}header .co-by svg{display:block}header .co-by span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+/* small phone on its side: the arrow back needs the room of the name */
+@media(max-width:780px) and (max-height:500px) and (min-aspect-ratio:301/200){header h1{display:none}}
+@media(max-width:840px) and (max-height:500px) and (min-aspect-ratio:301/200){[data-look=blau] header h1{display:none}}
+/* narrow windows: "More" makes room for it, the same list is under General, Appearance */
+@media(max-width:840px) and (max-height:500px),(min-width:821px) and (max-width:950px) and (min-height:501px){header #look{display:none}}
+@media(min-width:821px) and (max-width:950px) and (min-height:501px){header.panel{column-gap:6px}}
+</style>
+<script>fetch('./film/flowsimetric.mp4',{method:'HEAD'}).then(r=>r.ok&&document.documentElement.classList.add('has-film')).catch(()=>{})</script>
+"""
+        film = """<dialog id="film" aria-label="Demo video"><button>Back to the app</button><video controls playsinline preload="none" src="./film/flowsimetric.mp4"></video></dialog>
+<script>{const d=document.querySelector('#film'),v=d.querySelector('video');
+document.querySelector('#genpop button[data-film]').onclick=()=>{d.showModal();v.currentTime=0;v.play().catch(()=>{})};
+d.querySelector('button').onclick=()=>d.close();d.onclick=e=>{if(e.target===d)d.close()};d.onclose=()=>v.pause();
+d.addEventListener('keydown',e=>e.stopPropagation());}</script>
+"""
+        by = f'<a class="co-by" href="/" title="All projects by Constantin Ottner">{CHEVRON}<span>by Constantin Ottner</span></a>'
+        for old, new in ((r'</head>', head + '</head>'), (r'<header\b.*?</h1>', None), (r'(?<=<button id="imp">Import designs</button>)', '<hr data-film><button data-film>Demo video</button>'), (r'</body>', film + '</body>')):
+            html, found = re.subn(old, lambda m: new or m[0] + by, html, count=1, flags=re.S)
+            assert found, f'flowsimetric: {old} not found'
+    page.write_text(html, encoding='utf-8')
+    print('connected flowsimetric')
