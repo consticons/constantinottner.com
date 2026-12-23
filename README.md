@@ -29,7 +29,7 @@ Keep every file under 100 MB, and never commit keys or passwords, because this r
 
 The Redline film belongs at `redline/film/redline.mp4`. The demo button and the film section appear by themselves once the file is there.
 
-Flowsimetric: replace `flowsimetric/index.html` and `flowsimetric/og.jpg`, then run `connect.py`. Its film belongs at `flowsimetric/film/flowsimetric.mp4`. The "Demo video" entry in the app's "General" menu appears by itself once the file is there.
+Flowsimetric: replace `flowsimetric/index.html` and `flowsimetric/og.jpg`, then run `connect.py`.
 
 `CNAME` holds the domain. Do not delete it.
 
