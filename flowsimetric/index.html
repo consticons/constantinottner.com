@@ -356,7 +356,7 @@ body.zen :is(#zoom,.zoom){left:8px;top:auto;bottom:calc(var(--dock,50px) + 14px)
 /* Ränder zum Ziehen und Einklappen, nur im Monitor-Aufbau */
 .grip,#fold{display:none}
 @media(min-width:821px) and (min-height:501px),(min-width:1081px){
-body:not(.zen){grid-template-columns:var(--wl,232px) minmax(0,1fr)}body.xp:not(.zen){grid-template-columns:var(--wl,232px) minmax(0,1fr) var(--wx,372px)}
+body:not(.zen){grid-template-columns:var(--wl,180px) minmax(0,1fr)}body.xp:not(.zen){grid-template-columns:var(--wl,180px) minmax(0,1fr) var(--wx,372px)}
 body:not(.zen)>header{grid-area:1/1/2/-1}body:not(.zen)>#lib{grid-area:2/1}body:not(.zen)>main{grid-area:2/2}body:not(.zen)>#set{grid-area:2/3}
 main:not(.draw),main:not(.draw):has(#stages.duo:not(.side):not([hidden])){grid-template-columns:minmax(0,1fr) var(--wv,184px)}
 body:not(.zen) .grip{display:block;position:relative;z-index:3;width:16px;min-height:0;height:auto;padding:0;border:0;border-radius:0;background:none;cursor:col-resize;touch-action:none}
@@ -372,7 +372,7 @@ main:not(.draw)>#run{margin-top:4px}body.r0:not(.zen) main:not(.draw)>#run{displ
 #lists{container-type:inline-size}
 }
 @container (min-width:320px){#lib .list{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(min-width:821px) and (max-width:1320px) and (min-height:501px),(min-width:1081px) and (max-width:1320px){body:not(.zen){grid-template-columns:var(--wl,204px) minmax(0,1fr)}body.xp:not(.zen){grid-template-columns:var(--wl,204px) minmax(0,1fr) var(--wx,340px)}}
+@media(min-width:821px) and (max-width:1320px) and (min-height:501px),(min-width:1081px) and (max-width:1320px){body:not(.zen){grid-template-columns:var(--wl,180px) minmax(0,1fr)}body.xp:not(.zen){grid-template-columns:var(--wl,180px) minmax(0,1fr) var(--wx,340px)}}
 @media(min-width:821px) and (max-width:1180px) and (min-height:501px){body.xp:not(.zen){grid-template-columns:minmax(0,1fr) var(--wx,300px)}body.xp:not(.zen)>main{grid-area:2/1}body.xp:not(.zen)>#set,body.xp:not(.zen)>#gripX{grid-area:2/2}body.xp:not(.zen)>#gripL{display:none}}
 @media(max-width:920px) and (max-height:500px) and (min-aspect-ratio:301/200){[data-look=blau] header button,[data-look=blau] #obj button{font-size:12px;padding-inline:6px;letter-spacing:-.03em}}
 /* Schmales Bild (Spalten breit gezogen): Drop über dem Tempo-Regler */
@@ -509,6 +509,32 @@ body:not(.more) #figs:has(+#chart+#coef>:only-child)>:nth-child(4){display:block
 @media(min-width:821px) and (min-height:501px),(min-width:1081px){#sethead{padding:10px 14px 8px}}
 @media(min-width:1081px) and (max-width:1500px) and (max-height:620px){body:not(.zen) .duo.side .leg,[data-look] body:not(.zen) .duo.side .leg{width:150px}}
 @media(min-width:821px) and (max-width:1500px) and (max-height:620px),(min-width:821px) and (max-width:1080px) and (max-height:700px){body:not(.zen) .duo.side .leg .mid{display:none}}
+
+/* ---------- Constantin, 24.12., 8:37: linke Spalte schmaler und mit Abstand zum Namen, Name größer, Scene weiter weg von den Farben ---------- */
+@media(min-width:821px) and (min-height:501px),(min-width:1081px){
+header.panel{gap:14px}header h1{font-size:36px;line-height:1.1}.by{font-size:18px}
+/* Die Box beginnt auf Höhe der Knöpfe daneben */
+body:not(.zen)>#lib{margin-top:11px}
+#lib>#stage{margin:8px 10px}#lib>#stage button{padding-inline:4px;gap:6px}#lib>#new{margin:0 10px 12px;min-height:38px;padding-inline:4px}
+#lib #lists{padding-inline:10px calc(10px - var(--sb,0px))}
+.item{grid-template-columns:50px minmax(0,1fr);gap:8px;padding:6px 5px}.item svg{width:50px}
+#view>#colors{margin-bottom:24px}
+}
+@media(min-width:821px) and (min-height:501px) and (max-height:700px){#view>#colors{margin-bottom:14px}}
+/* Obere Zeile, siehe seat() in app.js. Die Farben schließen rechts mit der Spalte Scene ab */
+body:is([data-zeile=kopf],[data-zeile=eigen]) #obj>#gen{margin-left:0}body:is([data-zeile=kopf],[data-zeile=eigen]) #obj>.sp{display:none}
+body:is([data-zeile=kopf],[data-zeile=eigen]) #obj>#colors{margin-left:auto;width:184px}body:is([data-zeile=kopf],[data-zeile=eigen]) #obj>#colors #look{margin:0 0 0 auto}
+body[data-zeile=eigen] #view>h3:first-of-type{margin-top:14px!important}body[data-zeile=eigen] #view>#colors+h3:first-of-type{margin-top:0!important}body[data-zeile=eigen] main.draw>#obj>.mute{display:none}body[data-zeile=eigen] main.draw>#obj>#colors{width:auto}body[data-zeile=kopf] #view>h3:first-of-type{margin-top:4px!important}
+body[data-zeile=kopf]>header.panel{align-items:center;padding-right:0}body[data-zeile=kopf]>header>.by{align-self:center;padding-top:9px}body[data-zeile=kopf].nb .by{display:none}
+body[data-zeile=kopf] header>#obj{order:2;display:flex;align-items:center;gap:8px;flex:1 1 0;min-width:0;flex-wrap:nowrap;margin-left:14px;padding:0 0 0 22px;background:none;border:0;border-left:1px solid var(--line);border-radius:0}
+body[data-zeile=kopf] header>#obj>*{flex:none}body[data-zeile=kopf] header>#obj h2{max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}body[data-zeile=kopf] #obj .slot *{white-space:nowrap}body[data-zeile=kopf] header>#stage{flex:none}
+body[data-zeile=kopf]>#lib{margin-top:10px!important}body[data-zeile=kopf] main{padding-top:10px}
+body[data-zeile=kopf] main:not(.draw),body[data-zeile=kopf] main:not(.draw):has(#stages.duo:not(.side):not([hidden])){grid-template-areas:"s v" "c v" "r v" "t v"!important;grid-template-rows:minmax(0,1fr) auto auto auto!important}
+body[data-zeile=kopf] main.draw{grid-template-rows:auto minmax(0,1fr) auto}
+[data-look=blau] .item b{letter-spacing:-.06em}
+@media(min-width:821px) and (min-height:501px),(min-width:1081px){#lib .item .tools{flex-wrap:nowrap;gap:4px}#lib .item .tools button{flex:1 1 auto;min-width:0;padding-inline:3px}[data-look=blau] #lib .item .tools button{font-size:11px;letter-spacing:-.06em}[data-look=labor] #lib .item .tools button{font-size:12px;letter-spacing:-.02em}}
+/* Vergleich untereinander in schmalen Bildern: Das Objekt ist seit web-28 größer, die Legende macht ihm Platz */
+@container (max-width:640px){body:not(.zen) .duo:not(.side) .leg,[data-look] body:not(.zen) .duo:not(.side) .leg{width:130px}body:not(.zen) .duo:not(.side) .leg .mid{display:none}}
 
 </style><link rel="stylesheet" href="/site.css">
 </head><body>
@@ -1022,7 +1048,7 @@ class Tunnel {
   /* Ausschnitt: passt das Objekt ins Bild ein, darüber liegen Zoom und Verschiebung */
   get low() { return this.foot || (this.road && (LAND.matches || NIEDRIG.matches && Tunnel.peers && Tunnel.peers.length > 1) ? .13 : 0); } // flaches Bild: Straße höher, damit der Zoom darunter passt
   need() { // Bildbreite in Metern, die dieses Objekt braucht
-    const b = this.body, S = this.S, A = this.cv.width / this.cv.height, v = 1 - this.low; if (this.road) return Math.max(b.vis.w / .5, b.vis.h * A / (.44 * v)); if (this.fall) return Math.max(2 * b.rad / .34, 2 * b.rad * A / .4); return Math.max(projP(b, this.th, [0, 1]) / .42, projP(b, this.th, [1, 0]) * A / (.36 * v), S.walls ? this.flow.ny * this.dx * A * 1.04 : 0);
+    const b = this.body, S = this.S, A = this.cv.width / this.cv.height, v = 1 - this.low; if (this.road) return Math.max(b.vis.w / .64, b.vis.h * A / (.52 * v)); if (this.fall) return Math.max(2 * b.rad / .34, 2 * b.rad * A / .4); return Math.max(projP(b, this.th, [0, 1]) / .62, projP(b, this.th, [1, 0]) * A / (.44 * v), S.walls ? this.flow.ny * this.dx * A * 1.04 : 0);
   }
   /* sehr schmales Bild: Maßstab über die Zoomknöpfe setzen */
   get barUp() { return this.cv.width / this.dpr < 270 ? 34 : 0; }
@@ -1243,6 +1269,7 @@ class Tunnel {
     const run = (x, y, ph) => { let s = 0; for (let i = 0; i < 1500 && n < 50000; i++) { if (x < x0 - 2 || x > x1 + 2 || y < y0 - 2 || y > y1 + 2 || (fall && p.ground && y < p.gY + 2)) { if (i > 4 && s > R * 1.1) break; x += d[0] * st; y += d[1] * st; s += st; if (i > 900) break; continue; } const m = step(x, y, st); if (!m) break; put(x, y, q[0], q[1], m / U * .6, s / scale + ph, .92); x = q[0]; y = q[1]; s += st; if (i % 4 === 0) mark(x, y); } };
     const N = Math.max(4, Math.round(V.count * clamp(this.cv.height / (this.dpr || 1) / 420, 1, 1.5)));
     for (let i = 0; i < N; i++) { const t = (i + .5) / N * 2 - 1; let off; if (fall) off = ext * (.6 * t + .4 * t * t * t); else { const lo = (p.ground ? p.gY + 1.2 : y0) - cy, hi = y1 - cy, z = (i + .5) / N, h = p.Hr * 1.1, a = Math.asinh(lo / h), b = Math.asinh(hi / h); off = h * Math.sinh(a + (b - a) * z); } run(cx + (fall ? -d[1] * off : 0) - d[0] * R, cy + (fall ? d[0] : 1) * off - d[1] * R, (i * .618) % 1); }
+    const base = n;
     /* leere Stellen in Körpernähe und im Nachlauf füllen; jede Linie blendet weich ein und aus */
     const F = this.fillers || (this.fillers = []), now = performance.now(), rx = this.body.rad / dx, H = p.Hr; const empty = (x, y) => { const k = at(x, y); if (k < 0) return false; for (const m of [k, k - 1, k + 1, k - gw, k + gw]) if (occ[m]) return false; return true; };
     let id = 1; const trace = (x, y, vis, ph) => { const A = [], L = this.cW * .3; let loop = false; id = id % 250 + 2; const own = k => { if (k >= 0 && !occ[k]) occ[k] = id; }; for (const g of [-1, 1]) { if (loop) break; let a = x, b = y, s = 0; const T = []; own(at(x, y)); while (s < L && T.length < 300) { const m = step(a, b, g * st); if (!m || q[0] < x0 || q[0] > x1 || q[1] < y0 || q[1] > y1) break; const c = at(q[0], q[1]); if (occ[c] && occ[c] !== id) break; own(c); a = q[0]; b = q[1]; s += st; T.push([a, b, m]); if (s > 7 * st && Math.hypot(a - x, b - y) < st * 1.1) { loop = true; break; } } if (g < 0) { T.reverse(); A.push(...T); if (!loop) A.push([x, y, T.length ? T[T.length - 1][2] : .001]); else A.push(A[0]); } else A.push(...T); }
@@ -1250,7 +1277,18 @@ class Tunnel {
     const dt = Math.min(.2, (now - (this.fillT || now)) / 1000); this.fillT = now; const pick = now - (this.fillP || 0) > 700; if (pick) this.fillP = now;
     for (let i = F.length - 1; i >= 0; i--) { const k = F[i], x = bx + k.x, y = by + k.y; if (pick) { const c = at(x, y); k.w = c >= 0 && !occ[c] && this.settle > .15 ? 1 : 0; } k.a = clamp(k.a + (k.w ? 1 : -1) * dt / .6, 0, 1); if (!trace(x, y, k.a, k.ph)) k.w = 0; if (!k.w && k.a <= 0) F.splice(i, 1); }
     if (pick && !(fall && this.state !== 'fällt') && this.settle > .15) for (let j = 0; j < 14 && F.length < 14; j++) for (let i = 0; i < 26 && F.length < 14; i++) { const a = -rx * 1.05 + (i + .5) / 26 * (rx * 2.1 + 2.2 * H), b = -rx * 1.05 + (j + .5) / 14 * rx * 2.1, x = bx + d[0] * a - d[1] * b, y = by + d[1] * a + d[0] * b * (d[0] < 0 ? -1 : 1) ; if (y < gy + 1 || x < x0 || x > x1 || y > y1 || D(x, y) < G * .5 || !empty(x, y)) continue; if (trace(x, y, 0, 0)) F.push({ x: x - bx, y: y - by, a: 0, w: 1, ph: Math.random() }); }
+    /* Unter kleinen Flügeln (Heckflügel) läuft Luft durch, dort landet von vorn aber oft keine Linie. Dann eine ganze Stromlinie durch diese Stelle legen */
+    const W = this.under || (this.under = []); if (W.b !== this.body) { W.length = 0; W.b = this.body; for (const c of this.wingSeeds()) W.push({ c, m: null, a: 0, w: 0, ph: Math.random() }); }
+    for (const k of W) { if (pick) { /* dorthin, wo die Luft am schnellsten durchläuft. Bleiben, solange es dort gut läuft, sonst springt die Linie */ const v = m => { const e = this.bodyPt(m), o = f.sample(e[0], e[1]); return D(e[0], e[1]) < 1.1 ? 0 : o[0] * d[0] + o[1] * d[1]; }; let m = null, z = .15 * U; for (const c of k.c) { const s = v(c); if (s > z) { z = s; m = c; } } if (m && (!k.m || (k.a <= .02 && !k.w) || v(k.m) < .5 * z)) { if (k.a > .02) k.off = 1; else { k.m = m; k.off = 0; } } else k.off = m ? 0 : 1; } if (!k.m) continue; const e = this.bodyPt(k.m), clear = D(e[0], e[1]); if (pick) { let m = 1e9; for (let i = 0; i < base; i++) { const j = i * 7, u = seg[j] - .5 - e[0], v = seg[j + 1] - .5 - e[1], w = u * u + v * v; if (w < m) m = w; } k.w = !k.off && clear > 1 && this.settle > .15 && Math.sqrt(m) > Math.max(1.5, G * (k.w ? .3 : .45)) ? 1 : 0; } k.a = clamp(k.a + (k.w ? 1 : -1) * dt / .6, 0, 1); if (k.a <= 0) continue;
+      for (const g of [-1, 1]) { let x = e[0], y = e[1], s = 0; for (let i = 0; i < 1500 && n < 50000; i++) { const m = step(x, y, g * st); if (!m || q[0] < x0 - 2 || q[0] > x1 + 2 || q[1] < y0 - 2 || q[1] > y1 + 2) break; if (g < 0) put(q[0], q[1], x, y, m / U * .6, -s / scale + k.ph, .92 * k.a); else put(x, y, q[0], q[1], m / U * .6, s / scale + k.ph, .92 * k.a); x = q[0]; y = q[1]; s += st; } } }
     this.nseg = this.baseSeg = n;
+  }
+  /* Mögliche Startpunkte unter jedem kleinen, freistehenden Flügel: von der Unterseite bis zum nächsten Teil, höchstens eine halbe Flügeltiefe weit */
+  wingSeeds() {
+    const P = this.body.parts.filter(q => !q.ghost && !q.cut), A = P.map(q => Math.abs(polyArea(q.p))), big = Math.max(...A), out = []; if (P.length < 2) return out;
+    const cuts = (Q, X) => { const y = []; for (let k = 0; k < Q.length; k++) { const u = Q[k], w = Q[(k + 1) % Q.length]; if ((u[0] > X) !== (w[0] > X)) y.push(u[1] + (X - u[0]) / (w[0] - u[0]) * (w[1] - u[1])); } return y; };
+    P.forEach((q, i) => { if (q.wheel || A[i] > .2 * big) return; const x = q.p.map(v => v[0]), a = Math.min(...x), l = Math.max(...x) - a, c = []; for (let s = .02; s < 1; s += .12) { const X = a + s * l, lo = Math.min(...cuts(q.p, X)); if (!isFinite(lo)) continue; const y = Math.max(lo - .5 * l, ...P.flatMap((o, j) => j === i ? [] : cuts(o.p, X).filter(z => z < lo))); for (const g of [.25, .5, .75]) { const z = lerp(lo, y, g); if (P.every(o => polySdf(o.p, X, z) > 0)) c.push([X, z]); } } if (c.length) out.push(c); });
+    return out;
   }
   particles() {
     const S = this.S, f = this.flow, p = f.p, [x0, y0, x1, y1] = this.crop, P = this.parts, seg = this.segs; let n = this.baseSeg || 0; if (!S.view.parts || S.view.field === 'leer' || (S.view.field !== 'aus' && !S.view.over)) { this.nseg = n; return; } const M = 1400; while (P.length < M) P.push([x0 + Math.random() * this.cW, y0 + Math.random() * this.cH, Math.random() * 300]); const U = this.ur, k = Math.min(this.n || 0, 40);
@@ -1377,6 +1415,7 @@ const db = { designs: mem.designs || [], cur: mem.cur || 't-formel', b: mem.b ||
 /* Die angesetzten Räder gibt es nicht mehr: aus eigenen Entwürfen entfernen (Vorlagen behalten ihre) */
 for (const d of db.designs) { const G = d.shapes.filter(s => s.wheel && s.ghost && s.grp), mine = G.filter(g => { const w = d.shapes.find(s => s.wheel && !s.ghost && s.grp === g.grp); if (!w) return false; const y = g.pts.map(p => p.y), lo = Math.min(...y), r = (Math.max(...y) - lo) / 2; return Math.abs((Math.min(...w.pts.map(p => p.y)) - lo) / r - .48) < .02; }).map(g => g.grp); if (mine.length) { d.shapes = d.shapes.filter(s => !mine.includes(s.grp)); delete db.best[d.id]; } }
 for (const k in db.best) if (db.best[k].v !== 3) delete db.best[k];
+if (!db.ui.n28) { db.ui.n28 = 1; delete db.ui.l; } /* linke Spalte seit web-28 schmaler: eine früher gezogene Breite gilt einmal nicht mehr */
 /* Während der Suche steht im Design gerade ein Versuch. Gespeichert wird die beste Form, damit ein Neuladen sie behält */
 const kept = () => lab && lab.good ? db.designs.map(d => d === lab.des ? { ...d, shapes: lab.good } : d) : db.designs;
 let saveT; const save = () => { clearTimeout(saveT); saveT = setTimeout(() => Store.save({ rev: 8, tone: db.tone, S, designs: kept(), cur: db.cur, b: db.b, best: db.best, look: db.look, mode: db.mode, quick: db.quick, used: db.used, xp: db.xp, open: db.open, ui: db.ui }), 250); };
@@ -1402,7 +1441,7 @@ function lookPop() { $('#lookpop').innerHTML = `<h2>Appearance</h2><div class="s
 function thumb(d) { const P = d.shapes.filter(s => s.pts.length > 2).map(s => ({ s, p: outline(s.pts, 5) })); if (!P.length) return '<svg viewBox="0 0 58 34"></svg>'; const B = bbox(P.map(a => a.p)), m = Math.max(B.w / 54, B.h / 30, 1e-6), w = 58 * m, h = 34 * m, x = (B.x0 + B.x1 - w) / 2, y = -(B.y0 + B.y1 + h) / 2; return `<svg viewBox="${x} ${y} ${w} ${h}" aria-hidden="true">${P.filter(a => !(a.s.ghost && !a.s.wheel)).map(a => `<path class="${a.s.cut ? 'x' : a.s.ghost ? 'g' : ''}" d="M${a.p.map(q => q[0].toFixed(4) + ' ' + (-q[1]).toFixed(4)).join('L')}Z"/>`).join('')}</svg>`; }
 function library() {
   const duo = stage === 'duel', cur = stage === 'draw' ? ed.des.id : db.cur, W = WHERE(), it = (d, mine) => { const b = db.best[d.id], on = [duo && db.cur === d.id, duo && db.b === d.id]; return `<div class="item${on[0] ? ' in0' : ''}${on[1] ? ' in1' : ''}" role="button" tabindex="0" data-id="${esc(d.id)}" aria-current="${duo ? on[0] || on[1] : d.id === cur}">${thumb(d)}<div><b>${esc(d.name)}</b><span class="mute sm">${b || d.cw ? 'Cd ' + num(b ? b.cd : d.cw, (b ? b.cd : d.cw) < .1 ? 3 : 2) : 'Not tested yet'}</span></div>${duo ? `<div class="ab">${W.map((w, i) => `<button class="s${i}" data-ab="${i}" aria-pressed="${!!on[i]}">${w}</button>`).join('')}</div>` : mine ? `<div class="tools"><button data-a="edit">Edit</button><button data-a="dup">Copy</button><button data-a="del">Delete</button></div>` : ''}</div>`; };
-  $('#mine').innerHTML = db.designs.map(d => it(d, 1)).join('') || '<p class="mute sm">Nothing here yet. Create a new design and start drawing.</p>'; $('#tpl').innerHTML = TEMPLATES.map(d => it(d, 0)).join(''); $('#pick').hidden = !duo; if (duo) $('#pick').innerHTML = `Choose a design for <b class="s${slot}">${W[slot]}</b>`;
+  $('#mine').innerHTML = db.designs.map(d => it(d, 1)).join('') || '<p class="mute sm">Nothing here yet.</p>'; $('#tpl').innerHTML = TEMPLATES.map(d => it(d, 0)).join(''); $('#pick').hidden = !duo; if (duo) $('#pick').innerHTML = `Choose a design for <b class="s${slot}">${W[slot]}</b>`;
 }
 $('#lib').addEventListener('click', e => {
   const i = e.target.closest('.item'); if (!i) return; const id = i.dataset.id, a = e.target.dataset.a, d = design(id); if (stage === 'duel') { stopLab(); if (e.target.dataset.ab) slot = +e.target.dataset.ab; return assign(slot, id); }
@@ -1433,7 +1472,7 @@ let slot = 0, ret = null; const beside = () => S.scene === 'fall' || LAND.matche
 function assign(i, id) { shape(false); if (i) db.b = id; else { db.cur = id; S.ride = design(id).ride || 0; } S.zoom = 1; if (tuns[i]) zoomHome(tuns[i]); save(); library(); objbar(); load(); form(); }
 function duel(d) { const from = d.from && design(d.from).id === d.from && d.from !== d.id ? d.from : null; if (from) db.b = from; else if (db.b === d.id || design(db.b).id !== db.b) { const o = db.designs.find(x => x.id !== d.id); db.b = o && own(d.id) ? o.id : d.id === 't-coupe' ? 't-suv' : 't-coupe'; } slot = 0; go('duel'); }
 function objbar() {
-  const o = $('#obj'); if (stage === 'draw') { o.innerHTML = `<h2>${esc(ed.des.name)}</h2><span class="mute sm">saved automatically</span><span class="sp"></span><button class="pri" id="totest">${ret != null ? 'Back to comparison' : 'Test in the wind'}</button>`; o.append(COL, GEN); $('#totest').onclick = () => { if (!ed.solid()) return toast('Draw a shape first.'); if (ret == null) return go('test'); const k = ret, id = ed.des.id, keep = db.back; ret = null; ed.commit(); if (k) { db.b = id; db.cur = keep; } else db.cur = id; go('duel'); }; return; }
+  const o = $('#obj'); if (stage === 'draw') { o.innerHTML = `<h2>${esc(ed.des.name)}</h2><span class="mute sm">saved automatically</span><span class="sp"></span><button class="pri" id="totest">${ret != null ? 'Back to comparison' : 'Test in the wind'}</button>`; o.append(COL, GEN); $('#totest').onclick = () => { if (!ed.solid()) return toast('Draw a shape first.'); if (ret == null) return go('test'); const k = ret, id = ed.des.id, keep = db.back; ret = null; ed.commit(); if (k) { db.b = id; db.cur = keep; } else db.cur = id; go('duel'); }; seat(); return; }
   const d = design(db.cur), duo = stage === 'duel', W = WHERE(); o.innerHTML = (duo ? `<div class="slots" role="group" aria-label="Compared designs">${[0, 1].map(i => { const x = design(inSlot(i)); return `<div class="slot s${i}" data-on="${slot === i}"><button data-slot="${i}" aria-pressed="${slot === i}"><i>${W[i]}</i><b>${esc(x.name)}</b></button><button class="ed" data-ed="${i}">${own(x.id) ? 'Edit' : 'Edit a copy'}</button></div>`; }).join('')}</div><button id="cmp">End comparison</button>` : `<h2>${esc(d.name)}</h2><button id="edt">${own(d.id) ? 'Edit' : 'Edit a copy'}</button><button id="cmp">Compare</button>`); o.append(GEN); drop();
   $('#cmp').onclick = () => duo ? go('test') : duel(d); if ($('#edt')) $('#edt').onclick = () => go('draw', own(d.id) ? d : clone(d, d.name + ' copy'));
   o.querySelectorAll('[data-slot]').forEach(b => b.onclick = () => { slot = +b.dataset.slot; if (db.ui.l0) { db.ui.l0 = 0; layout(); } objbar(); library(); }); o.querySelectorAll('[data-ed]').forEach(b => b.onclick = () => { const i = +b.dataset.ed, x = design(inSlot(i)); db.back = db.cur; const y = own(x.id) ? x : clone(x, x.name + ' copy'); go('draw', y); ret = i; objbar(); });
@@ -1531,7 +1570,15 @@ function run() {
 }
 /* Fallen lassen und Abspieltempo: im Bild neben der Fallhöhe, im Vollbild und am Handy in der Spalte */
 const fallctl = document.createElement('div'); fallctl.id = 'fallctl'; fallctl.innerHTML = `<div class="pace"><input type="range" data-k="play" min="-2" max="2" step="1" aria-label="Playback speed"><div aria-hidden="true"><span>¼×</span><span>½×</span><span>1×</span><span>2×</span><span>4×</span></div></div><button class="pri drop"></button>`; fallctl.querySelector('.drop').onclick = act;
-function drop() { widths();
+/* Obere Zeile (Constantin, 24.12.): Objekt, Knöpfe, General und Farben stehen im Kopf neben dem Namen (data-zeile=kopf).
+   Reicht die Breite nicht, fällt erst „by“ weg, dann rutscht alles in eine eigene Zeile über dem Bild (data-zeile=eigen). Handy und Vollbild: wie im HTML */
+function seat() {
+  const b = document.body, o = $('#obj'), m = $('main'), head = $('header'), wide = MONITOR.matches && !LAND.matches && !b.classList.contains('zen'); b.classList.remove('nb');
+  if (!wide) { b.dataset.zeile = ''; if (o.parentNode !== m) m.prepend(o); if (stage !== 'draw' && COL.parentNode !== $('#view')) $('#view').prepend(COL); return; }
+  b.dataset.zeile = 'kopf'; if (o.parentNode !== head) head.append(o); if (COL.parentNode !== o || GEN.nextSibling !== COL) o.append(GEN, COL);
+  const eng = () => o.scrollWidth > o.clientWidth + 1; if (eng()) b.classList.add('nb'); if (eng()) { b.classList.remove('nb'); b.dataset.zeile = 'eigen'; m.prepend(o); /* auch dort zu eng: Farben über Scene */ if (stage !== 'draw' && (o.offsetHeight > 58 || [...o.querySelectorAll('.slot button')].some(x => x.scrollWidth > x.clientWidth + 1))) $('#view').prepend(COL); }
+}
+function drop() { widths(); seat();
   const t = tuns[0]; if (S.scene !== 'fall' || stage === 'draw' || !t) return fallctl.remove(); const z = document.body.classList.contains('zen') || PHONE.matches || LAND.matches || (FLACH.matches || stage === 'duel') && !db.ui.v0, home = z ? $('#view') : tuns[tuns.length - 1].el; if (fallctl.parentNode !== home) z ? home.prepend(fallctl) : home.append(fallctl);
   fallctl.querySelector('.drop').textContent = t.state === 'bereit' ? 'Drop' : 'Again'; fallctl.querySelector('input').value = S.play;
 }
@@ -1855,12 +1902,12 @@ $('#quick').onclick = e => { const b = e.target.closest('button'); if (!b) retur
 $('#lookpop').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.i) setLook(+b.dataset.i); else S.view.pal = b.dataset.p; theme(); tags(); };
 /* Seiten: am Rand ziehen ändert die Breite, ein Klick blendet die Seite aus und wieder ein. l Bibliothek, v Auswahl rechts, x Expert settings, r Regler unter dem Bild.
    db.ui merkt sich die Breite (l, v, x) und was ausgeblendet ist (l0, v0, r0) */
-const SIDE = { l: ['Designs', 160, 420], v: ['Scene and view', 150, 340], x: ['Expert settings', 280, 520] };
+const SIDE = { l: ['Designs', 150, 420], v: ['Scene and view', 150, 340], x: ['Expert settings', 280, 520] };
 /* Das Bild behält eine Mindestbreite. Reicht der Platz nicht, werden die Spalten nur in der Anzeige schmaler, db.ui behält die gewünschte Breite */
 function widths() {
   place();
   { const l = $('#lists'), sb = l.offsetWidth - l.clientWidth; if (l.offsetWidth) l.style.setProperty('--sb', Math.min(14, sb) + 'px'); } /* Der Scrollbalken links ist je nach Browser 0 bis 8 px breit. Die Liste beginnt trotzdem immer bei 14 px */
-  const u = db.ui, b = document.body, xp = b.classList.contains('xp'), W = innerWidth, slim = W <= 1320, tight = xp && W <= 1180, on = { l: !u.l0 && !tight, v: !u.v0 && stage !== 'draw', x: xp }, std = { l: slim ? 204 : 232, v: 184, x: tight ? 300 : slim ? 340 : 372 }, w = {};
+  const u = db.ui, b = document.body, xp = b.classList.contains('xp'), W = innerWidth, slim = W <= 1320, tight = xp && W <= 1180, on = { l: !u.l0 && !tight, v: !u.v0 && stage !== 'draw', x: xp }, std = { l: 180, v: 184, x: tight ? 300 : slim ? 340 : 372 }, w = {};
   for (const k in SIDE) w[k] = on[k] ? u[k] || std[k] : 0;
   const pic = stage === 'duel' && S.scene === 'fall' ? 480 : 380, over = w.l + w.v + w.x + pic + 28 + 18 + (tight ? 16 : xp ? 32 : 16) - W, own = Object.keys(SIDE).some(k => on[k] && u[k]);
   if (own && over > 0) { const room = Object.keys(SIDE).reduce((a, k) => a + Math.max(0, w[k] - SIDE[k][1]), 0), f = room ? Math.min(1, over / room) : 0; for (const k in SIDE) w[k] -= f * Math.max(0, w[k] - SIDE[k][1]); }
