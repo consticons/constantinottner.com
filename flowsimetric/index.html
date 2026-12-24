@@ -345,8 +345,8 @@ body.zen :is(#zoom,.zoom){left:8px;top:auto;bottom:calc(var(--dock,50px) + 14px)
 @media(min-width:821px) and (min-height:501px) and (max-height:640px){body:not(.zen) #stages .tun .card{top:8px;padding:8px 12px;font-size:13px;line-height:1.3;max-height:calc(100% - 16px);overflow-y:auto}}
 @media(min-width:821px) and (max-width:960px) and (min-height:501px){body:not(.zen) #stages:not(.duo) .card{width:min(350px,calc(100% - 68px))}}
 /* Handy quer, Vergleich nebeneinander: Legende schmal, bei sehr kleinen Bildern weg */
-@media(max-width:1080px) and (max-height:500px) and (min-aspect-ratio:301/200),(min-width:821px) and (max-width:1080px) and (max-height:620px){body:not(.zen) .duo.side .leg,[data-look] body:not(.zen) .duo.side .leg{width:78px}}
-@media(max-width:800px) and (max-height:500px) and (min-aspect-ratio:301/200),(min-width:821px) and (max-width:930px) and (min-height:501px) and (max-height:620px){body:not(.zen) .duo.side .leg{display:none}}
+@media(max-width:1080px) and (max-height:500px) and (min-aspect-ratio:301/200),(min-width:821px) and (max-width:1080px) and (max-height:700px){body:not(.zen) .duo.side .leg,[data-look] body:not(.zen) .duo.side .leg{width:78px}}
+@media(max-width:800px) and (max-height:500px) and (min-aspect-ratio:301/200),(min-width:821px) and (max-width:930px) and (min-height:501px) and (max-height:700px){body:not(.zen) .duo.side .leg{display:none}}
 
 /* Kopfzeile: drei Farbwelten als Kästchen, der Rest unter General */
 #quick{display:flex;gap:6px}#quick button,[data-look=blau] #quick button{padding:3px;min-height:0;border:0;background:none;border-radius:calc(var(--r) + 2px)}#quick i{display:grid;grid-template-columns:1fr 1fr;width:40px;height:26px;border-radius:var(--r);overflow:hidden;box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 35%,transparent)}#quick [aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}#quick button:hover i{box-shadow:0 0 0 1px var(--ink)}
@@ -508,7 +508,7 @@ body:not(.more) #figs:has(+#chart+#coef>:only-child)>:nth-child(4){display:block
 /* Expert settings: „Close“ endet auf der Kante der Werte darunter, die Zeile liegt auf Höhe der Objektzeile */
 @media(min-width:821px) and (min-height:501px),(min-width:1081px){#sethead{padding:10px 14px 8px}}
 @media(min-width:1081px) and (max-width:1500px) and (max-height:620px){body:not(.zen) .duo.side .leg,[data-look] body:not(.zen) .duo.side .leg{width:150px}}
-@media(min-width:821px) and (max-width:1500px) and (max-height:620px){body:not(.zen) .duo.side .leg .mid{display:none}}
+@media(min-width:821px) and (max-width:1500px) and (max-height:620px),(min-width:821px) and (max-width:1080px) and (max-height:700px){body:not(.zen) .duo.side .leg .mid{display:none}}
 
 </style><link rel="stylesheet" href="/site.css">
 </head><body>
@@ -1330,7 +1330,7 @@ if (this.note && this.ov.height > 190 * D) a.push([0, 0, this.note, T.mute]); //
 function arrow(g, x0, y0, x1, y1, col, w, h) { const d = Math.hypot(x1 - x0, y1 - y0); if (d < 2) return; h = Math.min(h, d); const a = (x1 - x0) / d, b = (y1 - y0) / d, bx = x1 - a * h, by = y1 - b * h; g.strokeStyle = g.fillStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(x0, y0); g.lineTo(bx, by); g.stroke(); g.beginPath(); g.moveTo(x1, y1); g.lineTo(bx - b * h * .5, by + a * h * .5); g.lineTo(bx + b * h * .5, by - a * h * .5); g.fill(); }
 function label(g, T, x, y, s) { g.lineWidth = 4 * (Math.min(window.devicePixelRatio || 1, 2)); g.strokeStyle = T.stageCss; g.strokeText(s, x, y); g.fillStyle = T.ink; g.fillText(s, x, y); }
 /* Handy hochkant (PHONE) und quer (LAND): gleiche Bedingungen wie in style.css. TOUCH: Bedienung mit dem Finger */
-const PHONE = matchMedia('(max-width:640px) and (max-aspect-ratio:3/2)'), LAND = matchMedia('(max-width:1080px) and (max-height:500px) and (min-aspect-ratio:301/200)'), NIEDRIG = matchMedia('(min-width:821px) and (max-height:620px)'), FLACH = matchMedia('(min-width:821px) and (max-width:1080px) and (min-height:501px) and (max-height:640px)'), TOUCH = matchMedia('(pointer:coarse)'),
+const PHONE = matchMedia('(max-width:640px) and (max-aspect-ratio:3/2)'), LAND = matchMedia('(max-width:1080px) and (max-height:500px) and (min-aspect-ratio:301/200)'), NIEDRIG = matchMedia('(min-width:821px) and (max-height:620px),(min-width:821px) and (max-width:1080px) and (max-height:700px)'), FLACH = matchMedia('(min-width:821px) and (max-width:1080px) and (min-height:501px) and (max-height:640px)'), TOUCH = matchMedia('(pointer:coarse)'),
   MONITOR = matchMedia('(min-width:821px) and (min-height:501px),(min-width:1081px)'), ENG = matchMedia('(min-width:821px) and (max-width:1180px) and (min-height:501px)'); /* ENG: offene Expert settings ersetzen die Designliste */
 const num = (x, d = 1) => !isFinite(x) ? '–' : x.toLocaleString('en-GB', { minimumFractionDigits: d, maximumFractionDigits: d }).replace(/^-(?=[0,.]*$)/, '').replace('-', '−');
 const sig = x => { const a = Math.abs(x); if (!a) return '0'; return num(x, a >= 100 ? 0 : a >= 10 ? 1 : a >= 1 ? 2 : a >= .01 || a === 0 ? 3 : 5); };
@@ -1385,7 +1385,7 @@ function library() {
 $('#lib').addEventListener('click', e => {
   const i = e.target.closest('.item'); if (!i) return; const id = i.dataset.id, a = e.target.dataset.a, d = design(id); if (stage === 'duel') { stopLab(); if (e.target.dataset.ab) slot = +e.target.dataset.ab; return assign(slot, id); }
   if (a === 'edit') return go('draw', d); if (a === 'copy' || a === 'dup') { const c = clone(d, d.name + ' copy'); return go('draw', c); }
-  if (a === 'del') { stopLab(); const k = db.designs.indexOf(d); db.designs.splice(k, 1); if (db.cur === id) db.cur = 't-formel'; if (db.b === id) db.b = 't-suv'; save(); if (stage === 'draw') go('test'); else { library(); load(); } return toast(`“${d.name}” deleted`, 'Undo', () => { db.designs.splice(k, 0, d); save(); library(); }); }
+  if (a === 'del') { stopLab(); const k = db.designs.indexOf(d); db.designs.splice(k, 1); if (db.cur === id) db.cur = 't-formel'; if (db.b === id) db.b = 't-suv'; save(); if (stage === 'draw') { ed.gone = id; go('test'); ed.gone = null; } else { library(); load(); } return toast(`“${d.name}” deleted`, 'Undo', () => { db.designs.splice(k, 0, d); save(); library(); }); }
   if (stage === 'draw' && own(id)) return go('draw', d); stopLab(); shape(false); vorher(); db.cur = id; S.zoom = 1; tuns.forEach(zoomHome); S.ride = d.ride || 0; save(); if (stage === 'draw') go('test'); else { library(); objbar(); bar(); load(); form(); }
 });
 $('#lib').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('item')) { e.preventDefault(); e.target.click(); } });
@@ -1400,7 +1400,7 @@ const blank = () => ({ id: uid(), name: 'Design ' + (db.designs.length + 1), wid
 function go(s, d) {
   stopLab(); hidePops(); vorher(); const was = stage; if (s !== 'duel' || was !== 'draw') ret = null; tuns.forEach(zoomHome);
   if (s === 'draw') ed.open(d || (own(db.cur) ? design(db.cur) : blank()));
-  else if (was === 'draw' && s === 'test') { if (ed.solid()) { ed.commit(); db.cur = ed.des.id; S.ride = ed.des.ride || 0; } else if (!ed.des.shapes.length) toast('Nothing drawn yet. Showing the last object you selected.'); }
+  else if (was === 'draw' && s === 'test') { if (ed.des.id === ed.gone) ; /* gerade gelöscht, nicht wieder speichern */ else if (ed.solid()) { ed.commit(); db.cur = ed.des.id; S.ride = ed.des.ride || 0; } else if (!ed.des.shapes.length) toast('Nothing drawn yet. Showing the last object you selected.'); }
   if (PHONE.matches && (was === 'draw') !== (s === 'draw')) scrollTo(0, 0); stage = s; shape(false); probing = false; document.querySelectorAll('#stage button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.s === 'draw') === (s === 'draw'))); const w = s === 'draw'; $('#edit').hidden = !w; $('#view').hidden = w; $('main').classList.toggle('draw', w); $('#stages').hidden = $('#tele').hidden = w; panel();
   library(); objbar(); bar(); run(); if (w) { form(); ed.size(); ed.fit(); return; } load(); form();
 }
