@@ -69,7 +69,7 @@ main.draw{grid-template-rows:auto auto minmax(0,1fr) auto}
 #say{flex:1 1 100%;min-height:2.8em;font-size:14px;line-height:1.4;color:var(--mute);padding:0 3px}#say b{color:var(--ink);font-weight:600}
 .tag{position:absolute;left:12px;top:10px;font-weight:650;pointer-events:none;text-shadow:0 0 6px var(--stage),0 0 6px var(--stage)}
 .tag{max-width:62%}.tag small{display:block;font-weight:400;font-size:13px;color:var(--ink);opacity:.9;text-shadow:0 0 3px var(--stage),0 0 5px var(--stage),0 0 8px var(--stage)}
-.leg{position:absolute;right:12px;top:10px;width:224px;transition:opacity .3s;font-size:13px;pointer-events:none}.leg i{display:block;height:9px;border-radius:var(--r)}.leg div{position:relative;white-space:nowrap;display:flex;justify-content:space-between}
+.leg{position:absolute;right:12px;top:10px;width:224px;transition:opacity .3s;font-size:13px;pointer-events:none}/* .leg ist selbst ein Container (leg). Regeln der Bildbreite für .mid laufen deshalb über --mid an .leg */.leg{container:leg/inline-size}.leg .mid{display:var(--mid,block)}.leg i{display:block;height:9px;border-radius:var(--r)}.leg div{position:relative;white-space:nowrap;display:flex;justify-content:space-between}
 .card{position:absolute;left:50%;top:14px;transform:translateX(-50%);padding:12px 16px;width:min(420px,calc(100% - 24px));border:var(--bw) solid var(--line);z-index:3}.card b{font-size:1.15em}
 #run{display:flex;flex-wrap:wrap;gap:8px 18px;padding:10px var(--pad);align-items:center}
 #run .pri{min-height:48px;padding-inline:20px;font-size:1.08em}
@@ -506,8 +506,8 @@ body:not(.more) #figs:has(+#chart+#coef>:only-child)>:nth-child(4){display:block
 @container (max-width:760px){body:not(.zen) #stages:not(.duo) .tun:has(#fallctl) .card{left:10px;right:auto;top:52px;transform:none;width:216px;padding:10px 12px;font-size:13.500px;line-height:1.3}}
 /* Expert settings: „Close“ endet auf der Kante der Werte darunter, die Zeile liegt auf Höhe der Objektzeile */
 @media(min-width:821px) and (min-height:501px),(min-width:1081px){#sethead{padding:10px 14px 8px}}
-@media(min-width:1081px) and (max-width:1500px) and (max-height:620px){body:not(.zen) .duo.side .leg,[data-look] body:not(.zen) .duo.side .leg{width:150px}}
-@media(min-width:821px) and (max-width:1500px) and (max-height:620px),(min-width:821px) and (max-width:1080px) and (max-height:700px){body:not(.zen) .duo.side .leg .mid{display:none}}
+@media(min-width:1081px) and (max-width:1500px) and (max-height:700px){body:not(.zen) .duo.side .leg,[data-look] body:not(.zen) .duo.side .leg{width:150px}}
+@media(min-width:821px) and (max-width:1500px) and (max-height:700px){body:not(.zen) .duo.side .leg .mid{display:none}}
 
 /* ---------- Constantin, 24.12., 8:37: linke Spalte schmaler und mit Abstand zum Namen, Name größer, Scene weiter weg von den Farben ---------- */
 @media(min-width:821px) and (min-height:501px),(min-width:1081px){
@@ -527,7 +527,7 @@ body[data-zeile=eigen] #view>h3:first-of-type{margin-top:14px!important}body[dat
 [data-look=blau] .item b{letter-spacing:-.06em}
 @media(min-width:821px) and (min-height:501px),(min-width:1081px){#lib .item .tools{flex-wrap:nowrap;gap:4px}#lib .item .tools button{flex:1 1 auto;min-width:0;padding-inline:3px}[data-look=blau] #lib .item .tools button{font-size:11px;letter-spacing:-.06em}[data-look=labor] #lib .item .tools button{font-size:12px;letter-spacing:-.02em}}
 /* Vergleich untereinander in schmalen Bildern: Das Objekt ist seit web-28 größer, die Legende macht ihm Platz */
-@container (max-width:640px){body:not(.zen) .duo:not(.side) .leg,[data-look] body:not(.zen) .duo:not(.side) .leg{width:130px}body:not(.zen) .duo:not(.side) .leg .mid{display:none}}
+@container (max-width:640px){body:not(.zen) .duo:not(.side) .leg,[data-look] body:not(.zen) .duo:not(.side) .leg{width:130px;--mid:none}}
 body[data-zeile=eigen] #obj h2{max-width:clamp(200px,100vw - 1100px,340px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* Der Name führt zur Startseite, weil „by“ in schmalen Fenstern fehlt. Aussehen wie Text */
 header h1 a{color:inherit;font:inherit;letter-spacing:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}header h1 a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
@@ -546,6 +546,15 @@ header h1 a{color:inherit;font:inherit;letter-spacing:inherit;text-decoration:no
 /* Hohe Fenster: etwas mehr Luft, damit die rechte Spalte gefüllt ist */
 @media(min-width:1081px) and (min-height:900px){body:not(.x1) .panel .opt button,[data-look] body:not(.x1) .panel .opt button{min-height:31px;padding-block:4px}#view h3:not(:first-child){margin-top:20px}#view>#xp,[data-look=blau] .panel#view>#xp{margin-top:22px}}
 @media(min-width:1321px) and (max-width:1500px){[data-look=blau] body.xp #obj .slot .ed{display:none}}
+/* Schmal gezogene rechte Spalte: „see more“ rutscht unter die Farbfelder, statt sie zusammenzuschieben */
+#view>#colors{flex-wrap:wrap}#quick{flex:none}@media(min-width:821px) and (min-height:501px),(min-width:1081px){#colors{column-gap:0}#colors #look,[data-look=blau] .panel #colors #look{padding-inline:0}}
+/* Nebeneinander richtet sich die Legende nach der Breite des Bildes, damit „Wind“ lesbar bleibt: mittel, klein (Werte brechen um, kurze Wörter), ganz schmal keine */
+.leg .kurz{display:none}
+@media(min-width:1081px){@container (max-width:460px){body:not(.zen) .duo.side .leg,[data-look] body:not(.zen) .duo.side .leg{width:150px;--mid:none}}}
+@container (max-width:320px){body:not(.zen) .duo.side .leg,[data-look] body:not(.zen) .duo.side .leg{width:78px}}
+@container (max-width:240px){body:not(.zen) .duo.side .leg,[data-look] body:not(.zen) .duo.side .leg{display:none}}
+@container leg (max-width:200px){.leg .lang{display:none}.leg .kurz{display:inline}}
+@container leg (max-width:130px){.leg div{flex-wrap:wrap;column-gap:6px}.leg div>span:last-child{margin-left:auto}}
 
 </style><link rel="stylesheet" href="/site.css">
 </head><body>
@@ -1388,6 +1397,7 @@ if (this.note && this.ov.height > 190 * D) a.push([0, 0, this.note, T.mute]); //
     if (this.ov.height < 130 * D) a.splice(1); // sehr flaches Bild: nur die erste Zeile
     /* schmales Bild: Zusätze weglassen statt abschneiden */ for (const q of a) if (g.measureText(q[2]).width + 68 * D > this.ov.width - (q[2] === this.note ? 130 * D : 0)) q[2] = q[2].replace(/ for the grid|\. Press Drop.*|\. The (air|water) is.*|, measurement done/, '');
     for (const q of a) if (g.measureText(q[2]).width + 34 * D > this.ov.width) q[2] = q[2].replace('Ground clearance raised', 'Raised');
+    if (Tunnel.peers && Tunnel.peers.length > 1) for (const q of a) if (g.measureText(q[2]).width + 142 * D > this.ov.width) q[2] = q[2].replace(/^(Object [^,]*),.*/, '$1'); // sonst liegt der Text unter der Legende
     const top = (Tunnel.peers && Tunnel.peers.length > 1 ? 34 : 10) * D; g.globalAlpha = .86; g.fillStyle = T.panel; const bw = Math.max(...a.map(q => g.measureText(q[2]).width + (q[0] || q[1] ? 48 : 20) * D)), bh = (a.length * 21 + 9) * D; g.fillRect(10 * D, top, bw, bh); g.globalAlpha = 1; a.forEach((q, i) => { const y = top + (15 + i * 21) * D, x = 28 * D, l = 9 * D, ar = q[0] || q[1]; if (ar) arrow(g, x - q[0] * l, y + q[1] * l * .75, x + q[0] * l, y - q[1] * l * .75, q[3], 2 * D, 7 * D); g.fillStyle = ar || q[4] ? T.ink : T.mute; g.fillText(q[2], (ar ? 46 : 20) * D, y + 4.5 * D); });
   }
   drawHandles(g, T) { const D = this.dpr, b = this.body; for (const h of this.editPts()) { const l = this.bodyPt([h.x - b.cx, h.y - b.cy]), a = this.toPx(l[0], l[1]); g.beginPath(); if (h.c) g.rect(a[0] - 5 * D, a[1] - 5 * D, 10 * D, 10 * D); else g.arc(a[0], a[1], 5.5 * D, 0, 7); g.fillStyle = T.stageCss; g.fill(); g.strokeStyle = T.accent; g.lineWidth = 2.5 * D; g.stroke(); } }
@@ -1400,7 +1410,7 @@ if (this.note && this.ov.height > 190 * D) a.push([0, 0, this.note, T.mute]); //
 function arrow(g, x0, y0, x1, y1, col, w, h) { const d = Math.hypot(x1 - x0, y1 - y0); if (d < 2) return; h = Math.min(h, d); const a = (x1 - x0) / d, b = (y1 - y0) / d, bx = x1 - a * h, by = y1 - b * h; g.strokeStyle = g.fillStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(x0, y0); g.lineTo(bx, by); g.stroke(); g.beginPath(); g.moveTo(x1, y1); g.lineTo(bx - b * h * .5, by + a * h * .5); g.lineTo(bx + b * h * .5, by - a * h * .5); g.fill(); }
 function label(g, T, x, y, s) { g.lineWidth = 4 * (Math.min(window.devicePixelRatio || 1, 2)); g.strokeStyle = T.stageCss; g.strokeText(s, x, y); g.fillStyle = T.ink; g.fillText(s, x, y); }
 /* Handy hochkant (PHONE) und quer (LAND): gleiche Bedingungen wie in style.css. TOUCH: Bedienung mit dem Finger */
-const PHONE = matchMedia('(max-width:640px) and (max-aspect-ratio:3/2)'), LAND = matchMedia('(max-width:1080px) and (max-height:500px) and (min-aspect-ratio:301/200)'), NIEDRIG = matchMedia('(min-width:821px) and (max-height:620px),(min-width:821px) and (max-width:1080px) and (max-height:700px)'), FLACH = matchMedia('(min-width:821px) and (max-width:1080px) and (min-height:501px) and (max-height:640px)'), TOUCH = matchMedia('(pointer:coarse)'),
+const PHONE = matchMedia('(max-width:640px) and (max-aspect-ratio:3/2)'), LAND = matchMedia('(max-width:1080px) and (max-height:500px) and (min-aspect-ratio:301/200)'), NIEDRIG = matchMedia('(min-width:821px) and (max-height:700px)'), FLACH = matchMedia('(min-width:821px) and (max-width:1080px) and (min-height:501px) and (max-height:640px)'), TOUCH = matchMedia('(pointer:coarse)'),
   MONITOR = matchMedia('(min-width:821px) and (min-height:501px),(min-width:1081px)'), ENG = matchMedia('(min-width:821px) and (max-width:1180px) and (min-height:501px)'); /* ENG: offene Expert settings ersetzen die Designliste */
 const num = (x, d = 1) => !isFinite(x) ? '–' : x.toLocaleString('en-GB', { minimumFractionDigits: d, maximumFractionDigits: d }).replace(/^-(?=[0,.]*$)/, '').replace('-', '−');
 const sig = x => { const a = Math.abs(x); if (!a) return '0'; return num(x, a >= 100 ? 0 : a >= 10 ? 1 : a >= 1 ? 2 : a >= .01 || a === 0 ? 3 : 5); };
@@ -1520,7 +1530,8 @@ function tags() { tuns.forEach(t => { const g = t.el.querySelector('.tag'); cons
 function legends() {
   const f = S.view.field, rgb = c => `rgb(${c.map(x => x * 255 | 0)})`, km = v => num(v * 3.6, v * 3.6 < 10 ? 1 : 0), dg = x => num(x, 0), two = `linear-gradient(90deg,${rgb(T.cR)},${T.stageCss},${rgb(T.cL)})`, full = `linear-gradient(90deg,${T.stops.join()})`;
   for (const t of tuns) { if (!t.air) continue; const V = t.Uref || 0, q = .5 * t.air.rho * V * V, pa = p => (p >= 1e3 ? num(p / 1e3, 1) + ' kPa' : num(p, p < 10 ? 1 : 0) + ' Pa'), Ta = t.air.T - 273.15, g = S.view.gain, hs = t.heatScale, hz = hs.s / g, dd = hz < .1 ? 3 : hz < 2 ? 2 : hz < 10 ? 1 : 0, C = x => num(x, dd) + ' °C', both = hs.q < hs.s || hs.d > .1 * hs.s, warm = both ? `linear-gradient(90deg,${rgb(T.cR)},${T.stageCss} 50%,${rgb(T.cL)} 80%,${rgb(T.cH)})` : `linear-gradient(90deg,${T.stageCss},${rgb(T.cL)} 60%,${rgb(T.cH)})`; const L = f === 'druck' ? ['Pressure vs ambient', full, '−' + pa(2 * q / g), '0', '+' + pa(q / g)] : f === 'wirbel' ? ['Vorticity', two, 'clockwise', 'none', 'counterclockwise'] : f === 'hitze' ? [t.air.liquid ? 'Water temperature' : 'Air temperature', warm, both ? C(Ta - hz) : num(Ta, dd ? 1 : 0) + ' °C', both ? num(Ta, 0) + ' °C' : num(Ta + hz * Math.pow(.5, 1 / hs.g), dd), (S.hotT - S.temp > 4 ? 'from ' : '') + C(Ta + hz)] : f === 'rauch' || f === 'leer' ? null : ['Air speed', full, '0', (t.car && t.Vg > t.U ? '' : 'Wind ') + km(V), km(V / .6 / (f === 'tempo' ? g : 1)) + ' km/h'];
-    const mid = f === 'aus' || f === 'tempo' ? 60 * (f === 'tempo' ? clamp(g, .5, 1.5) : 1) : f === 'druck' ? 50 : 50, h = L ? `<span>${L[0]}</span><i style="background:${L[1]}"></i><div><span>${L[2]}</span><span class="mid" style="position:absolute;left:${mid}%;transform:translateX(-50%)">${L[3]}</span><span>${L[4]}</span></div>` : ''; t.scaleBar = L && [...L, mid]; const hide = t.free && t.fade < .05; t.el.querySelector('.leg').style.opacity = hide ? 0 : 1; if (h !== t.leg) { t.leg = h; t.el.querySelector('.leg').innerHTML = h; } }
+    const kl = x => { const k = { clockwise: 'cw', counterclockwise: 'ccw', 'Pressure vs ambient': 'Pressure', 'Air temperature': 'Temperature', 'Water temperature': 'Temperature' }[x]; return k ? `<span class="lang">${x}</span><span class="kurz">${k}</span>` : `<span>${x}</span>`; }; /* kleine Legende: kurze Wörter */
+    const mid = f === 'aus' || f === 'tempo' ? 60 * (f === 'tempo' ? clamp(g, .5, 1.5) : 1) : f === 'druck' ? 50 : 50, h = L ? `${kl(L[0])}<i style="background:${L[1]}"></i><div>${kl(L[2])}<span class="mid" style="position:absolute;left:${mid}%;transform:translateX(-50%)">${L[3]}</span>${kl(L[4])}</div>` : ''; t.scaleBar = L && [...L, mid]; const hide = t.free && t.fade < .05; t.el.querySelector('.leg').style.opacity = hide ? 0 : 1; if (h !== t.leg) { t.leg = h; t.el.querySelector('.leg').innerHTML = h; } }
 }
 function hit(t) { const h = t.hit, vac = Math.sqrt(2 * S.h / t.air.g), c = document.createElement('div'), duo = stage === 'duel', first = duo && !tuns.some(o => o !== t && o.hit), E = h.E >= 1e7 ? num(h.E / 1e6, 1) + ' MJ' : h.E >= 1e4 ? num(h.E / 1e3, 0) + ' kJ' : num(h.E, 0) + ' J'; c.className = 'card panel'; c.innerHTML = `<b>${duo ? (first ? 'Lands first: ' : 'Lands second: ') + esc(t.des.name) : 'Impact at ' + num(h.v * 3.6, 0) + ' km/h'}</b><p class="sm">${duo ? num(h.v * 3.6, 0) + ' km/h after ' : 'After '}${num(h.t, 2)} s with ${E} of impact energy${Math.abs(h.x) > .1 ? `, ${num(Math.abs(h.x), 1)} m sideways` : ''}. Without air: ${num(vac, 2)} s and ${num(t.air.g * vac * 3.6, 0)} km/h.</p>`; t.el.append(c); }
 function pointer(t) {
@@ -1924,7 +1935,7 @@ $('#quick').onclick = e => { const b = e.target.closest('button'); if (!b) retur
 $('#lookpop').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.i) setLook(+b.dataset.i); else S.view.pal = b.dataset.p; theme(); tags(); seat(); };
 /* Seiten: am Rand ziehen ändert die Breite, ein Klick blendet die Seite aus und wieder ein. l Bibliothek, v Auswahl rechts, x Expert settings (feste Breite, nur über den Pfeil bei „Expert settings“ auf und zu), r Regler unter dem Bild.
    db.ui merkt sich die Breite (l, v, x) und was ausgeblendet ist (l0, v0, r0) */
-const SIDE = { l: ['designs', 150, 420], v: ['scene and view', 150, 340], x: ['Expert settings', 280, 520] };
+const SIDE = { l: ['designs', 150, 420], v: ['scene and view', 170, 340], x: ['Expert settings', 280, 520] };
 /* Das Bild behält eine Mindestbreite. Reicht der Platz nicht, werden die Spalten nur in der Anzeige schmaler, db.ui behält die gewünschte Breite */
 function widths() {
   place();
