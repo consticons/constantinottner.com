@@ -338,7 +338,7 @@ body.zen :is(#zoom,.zoom){left:8px;top:auto;bottom:calc(var(--dock,50px) + 14px)
 @media(min-width:961px) and (max-width:1180px) and (min-height:501px){body.xp:not(.zen) .leg,[data-look] body.xp:not(.zen) .leg{width:130px}body.xp:not(.zen) .leg .mid{display:none}}
 @media(min-width:821px) and (max-width:880px) and (min-height:501px){body.xp:not(.zen) .leg{top:52px}body.xp:not(.zen) .tun:has(#fallctl) .leg{display:none}}
 /* Vergleich im schmalen oder niedrigen Fenster: Kopfzeile einzeilig, lange Namen gekürzt, Bilder dürfen flacher werden statt die Regler zu überdecken */
-@media(min-width:821px) and (max-width:1320px) and (min-height:501px){main:not(.draw)>#obj:has(.slots){flex-wrap:nowrap}#obj .slots{flex:0 1 auto;flex-wrap:nowrap;min-width:0}#obj .slot{flex:0 1 auto;min-width:0}#obj .slot button:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#obj .slot .ed,#obj:has(.slots)>button{flex:none;white-space:nowrap}#obj:has(.slots)>.sp{flex:1 0 0}}
+@media(min-width:821px) and (min-height:501px),(min-width:1081px){main:not(.draw)>#obj:has(.slots){flex-wrap:nowrap}#obj .slots{flex:0 1 auto;flex-wrap:nowrap;min-width:0}#obj .slot{flex:0 1 auto;min-width:0}#obj .slot button:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#obj .slot .ed,#obj:has(.slots)>button{flex:none;white-space:nowrap}#obj:has(.slots)>.sp{flex:1 0 0}}
 @media(min-width:821px) and (max-width:1060px) and (min-height:501px){#obj .slot .ed{display:none}}
 @media(min-width:961px) and (max-width:1320px) and (min-height:501px){body.xp #obj .slot .ed{display:none}}
 @media(min-width:821px) and (min-height:501px) and (max-height:720px){body:not(.zen) #stages.duo,body:not(.zen) #stages.duo.side{min-height:0}body:not(.zen) main:not(.draw):has(#stages.duo:not([hidden])){grid-template-rows:auto minmax(0,1fr) auto auto auto}body:not(.zen) .duo .tun{min-height:0}body:not(.zen) main:has(#stages.duo:not([hidden]))>#say{display:none}}
@@ -360,11 +360,10 @@ body:not(.zen){grid-template-columns:var(--wl,180px) minmax(0,1fr)}body.xp:not(.
 body:not(.zen)>header{grid-area:1/1/2/-1}body:not(.zen)>#lib{grid-area:2/1}body:not(.zen)>main{grid-area:2/2}body:not(.zen)>#set{grid-area:2/3}
 main:not(.draw),main:not(.draw):has(#stages.duo:not(.side):not([hidden])){grid-template-columns:minmax(0,1fr) var(--wv,184px)}
 body:not(.zen) .grip{display:block;position:relative;z-index:3;width:16px;min-height:0;height:auto;padding:0;border:0;border-radius:0;background:none;cursor:col-resize;touch-action:none}
-body:not(.zen)>#gripL{grid-area:2/1;justify-self:end;margin-right:-16px}body.xp:not(.zen)>#gripX{grid-area:2/3;justify-self:start;margin-left:-16px}body:not(.xp)>#gripX{display:none}
+body:not(.zen)>#gripL{grid-area:2/1;justify-self:end;margin-right:-16px}
 main:not(.draw)>#gripV{grid-area:v;justify-self:start;margin-left:-18px;width:18px}main.draw>#gripV{display:none!important}
-.grip::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:transparent;transition:background .15s}.grip:hover::before,.grip.go::before{background:var(--accent)}
 .grip>i,#fold>i{position:absolute;left:50%;top:50%;width:9px;height:9px;border:solid var(--mute);border-width:0 0 2.500px 2.500px;z-index:1;pointer-events:none;transition:border-color .15s}
-.grip>i{margin:-6px 0 0 -3px;transform:rotate(45deg)}#gripV>i,#gripX>i{margin-left:-8px;transform:rotate(225deg)}body.l0 #gripL>i{margin-left:-8px;transform:rotate(225deg)}body.v0 #gripV>i{margin-left:-3px;transform:rotate(45deg)}.grip:hover>i,.grip.go>i,#fold:hover>i{border-color:var(--accent)}
+.grip>i{margin:-6px 0 0 -3px;transform:rotate(45deg)}#gripV>i{margin-left:-8px;transform:rotate(225deg)}body.l0 #gripL>i{margin-left:-8px;transform:rotate(225deg)}body.v0 #gripV>i{margin-left:-3px;transform:rotate(45deg)}.grip:hover>i,.grip.go>i,#fold:hover>i{border-color:var(--accent)}
 body.l0:not(.zen)>#lib{display:none}body.l0:not(.zen)>#gripL{margin-left:-8px}
 body.v0:not(.zen) #view{display:none}
 main:not(.draw)>#fold{display:block;grid-area:r;align-self:start;justify-self:center;position:relative;z-index:3;width:46px;height:12px;min-height:0;margin-top:-11px;padding:0;border:0;background:none!important}#fold>i{margin:-8px 0 0 -5px;transform:rotate(-45deg)}body.r0 #fold>i{margin-top:-3px;transform:rotate(135deg)}
@@ -373,7 +372,7 @@ main:not(.draw)>#run{margin-top:4px}body.r0:not(.zen) main:not(.draw)>#run{displ
 }
 @container (min-width:320px){#lib .list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(min-width:821px) and (max-width:1320px) and (min-height:501px),(min-width:1081px) and (max-width:1320px){body:not(.zen){grid-template-columns:var(--wl,180px) minmax(0,1fr)}body.xp:not(.zen){grid-template-columns:var(--wl,180px) minmax(0,1fr) var(--wx,340px)}}
-@media(min-width:821px) and (max-width:1180px) and (min-height:501px){body.xp:not(.zen){grid-template-columns:minmax(0,1fr) var(--wx,300px)}body.xp:not(.zen)>main{grid-area:2/1}body.xp:not(.zen)>#set,body.xp:not(.zen)>#gripX{grid-area:2/2}body.xp:not(.zen)>#gripL{display:none}}
+@media(min-width:821px) and (max-width:1180px) and (min-height:501px){body.xp:not(.zen){grid-template-columns:minmax(0,1fr) var(--wx,300px)}body.xp:not(.zen)>main{grid-area:2/1}body.xp:not(.zen)>#set{grid-area:2/2}body.xp:not(.zen)>#gripL{display:none}}
 @media(max-width:920px) and (max-height:500px) and (min-aspect-ratio:301/200){[data-look=blau] header button,[data-look=blau] #obj button{font-size:12px;padding-inline:6px;letter-spacing:-.03em}}
 /* Schmales Bild (Spalten breit gezogen): Drop über dem Tempo-Regler */
 @media(min-width:821px) and (min-height:501px),(min-width:1081px){.tun{container-type:inline-size}}
@@ -522,24 +521,31 @@ body:not(.zen)>#lib{margin-top:11px}
 }
 @media(min-width:821px) and (min-height:501px) and (max-height:700px){#view>#colors{margin-bottom:14px}}
 /* Obere Zeile, siehe seat() in app.js. Die Farben schließen rechts mit der Spalte Scene ab */
-body:is([data-zeile=kopf],[data-zeile=eigen]) #obj>#gen{margin-left:0}body:is([data-zeile=kopf],[data-zeile=eigen]) #obj>.sp{display:none}
-body:is([data-zeile=kopf],[data-zeile=eigen]) #obj>#colors{margin-left:auto;width:184px}body:is([data-zeile=kopf],[data-zeile=eigen]) #obj>#colors #look{margin:0 0 0 auto}
-body[data-zeile=eigen] #view>h3:first-of-type{margin-top:14px!important}body[data-zeile=eigen] #view>#colors+h3:first-of-type{margin-top:0!important}body[data-zeile=eigen] main.draw>#obj>.mute{display:none}body[data-zeile=eigen] main.draw>#obj>#colors{width:auto}body[data-zeile=kopf] #view>h3:first-of-type{margin-top:4px!important}
-body[data-zeile=kopf]>header.panel{align-items:center;padding-right:0}body[data-zeile=kopf]>header>.by{align-self:center;padding-top:9px}body[data-zeile=kopf].nb .by{display:none}
-body[data-zeile=kopf] header>#obj{order:2;display:flex;align-items:center;gap:8px;flex:1 1 0;min-width:0;flex-wrap:nowrap;margin-left:14px;padding:0 0 0 22px;background:none;border:0;border-left:1px solid var(--line);border-radius:0}
-body[data-zeile=kopf] header>#obj>*{flex:none}body[data-zeile=kopf] header>#obj h2{max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}body[data-zeile=kopf] #obj .slot *{white-space:nowrap}body[data-zeile=kopf] header>#stage{flex:none}
-body[data-zeile=kopf]>#lib{margin-top:10px!important}body[data-zeile=kopf] main{padding-top:10px}
-body[data-zeile=kopf] main:not(.draw),body[data-zeile=kopf] main:not(.draw):has(#stages.duo:not(.side):not([hidden])){grid-template-areas:"s v" "c v" "r v" "t v"!important;grid-template-rows:minmax(0,1fr) auto auto auto!important}
-body[data-zeile=kopf] main.draw{grid-template-rows:auto minmax(0,1fr) auto}
+body[data-zeile=eigen] #obj>#gen{margin-left:0}body[data-zeile=eigen] #obj>.sp{display:none}
+body[data-zeile=eigen] #obj>#colors{margin-left:auto;width:max(184px,var(--wv,184px))}body[data-zeile=eigen] #obj>#colors #look{margin:0 0 0 auto}
+body[data-zeile=eigen] #view>h3:first-of-type{margin-top:14px!important}body[data-zeile=eigen] #view>#colors+h3:first-of-type{margin-top:0!important}@media(max-width:1199px){body[data-zeile=eigen] main.draw>#obj>.mute{display:none}}body[data-zeile=eigen] main.draw>#obj>#colors{width:auto}
 [data-look=blau] .item b{letter-spacing:-.06em}
 @media(min-width:821px) and (min-height:501px),(min-width:1081px){#lib .item .tools{flex-wrap:nowrap;gap:4px}#lib .item .tools button{flex:1 1 auto;min-width:0;padding-inline:3px}[data-look=blau] #lib .item .tools button{font-size:11px;letter-spacing:-.06em}[data-look=labor] #lib .item .tools button{font-size:12px;letter-spacing:-.02em}}
 /* Vergleich untereinander in schmalen Bildern: Das Objekt ist seit web-28 größer, die Legende macht ihm Platz */
 @container (max-width:640px){body:not(.zen) .duo:not(.side) .leg,[data-look] body:not(.zen) .duo:not(.side) .leg{width:130px}body:not(.zen) .duo:not(.side) .leg .mid{display:none}}
-/* Lange eigene Namen im Vergleich: eine Zeile, Rest als Punkte */
-@media(min-width:821px) and (min-height:501px),(min-width:1081px){body[data-zeile=kopf] #obj .slot button b{display:inline-block;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}}
-body[data-zeile=eigen] #obj h2{max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body[data-zeile=eigen] #obj h2{max-width:clamp(200px,100vw - 1100px,340px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* Der Name führt zur Startseite, weil „by“ in schmalen Fenstern fehlt. Aussehen wie Text */
 header h1 a{color:inherit;font:inherit;letter-spacing:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}header h1 a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+/* Gruppen der Expert settings (Constantin, 24.12., 10:25): Überschrift klappt die Gruppe auf und zu, dieselben Überschriften stehen rechts unter „Expert settings“ */
+#form section:not(.on)>.xb{display:none}#form section>h3,#form section>h3:first-child{padding:0;border-bottom-width:1px}#form section.on>h3{border-bottom-width:2px}
+#form .xh,[data-look=blau] #form .xh{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:42px;padding:10px 17px 7px 14px;border:0;border-radius:0;background:none;color:inherit;font:inherit;text-align:left}
+#form .xh::after{content:"";width:8px;height:8px;border:solid var(--mute);border-width:0 2.500px 2.500px 0;transform:translateY(-2px) rotate(45deg);transition:transform .16s}#form .xh[aria-expanded=true]::after{transform:translateY(2px) rotate(225deg)}#form .xh:hover::after{border-color:var(--accent)}
+#xlist{flex:none}body.zen #xlist{display:none}
+@media(max-width:820px) and (max-aspect-ratio:3/2),(max-width:820px) and (min-height:501px){#xlist{display:none}}
+/* Am Rechner geht die Spalte nur über den Pfeil bei „Expert settings“ zu. „Close“ steht nur da, wenn dieser Pfeil gerade ausgeblendet ist */
+@media(min-width:821px) and (min-height:501px),(min-width:1081px){body:not(.v0) #xclose{display:none}}
+@media(min-width:821px) and (min-height:501px),(min-width:1081px){body:not(.zen)>#set{margin-top:11px}#sethead h2{font-size:17px}}
+[data-look=blau] #xlist button{letter-spacing:-.06em}
+@media(min-width:821px) and (min-height:501px),(min-width:1081px){body.x2 #xlist{display:none}body.x1 .panel .opt button,[data-look] body.x1 .panel .opt button{min-height:22px;padding-block:0}body.x1 #view h3:not(:first-child){margin-top:8px}body.x1 .panel#view>#xp,[data-look] body.x1 .panel#view>#xp{margin-top:8px}}
+@media(min-width:821px) and (min-height:501px),(min-width:1081px){body.x1 .opt [aria-pressed=true]::before{top:3px;bottom:3px}}
+/* Hohe Fenster: etwas mehr Luft, damit die rechte Spalte gefüllt ist */
+@media(min-width:1081px) and (min-height:900px){body:not(.x1) .panel .opt button,[data-look] body:not(.x1) .panel .opt button{min-height:31px;padding-block:4px}#view h3:not(:first-child){margin-top:20px}#view>#xp,[data-look=blau] .panel#view>#xp{margin-top:22px}}
+@media(min-width:1321px) and (max-width:1500px){[data-look=blau] body.xp #obj .slot .ed{display:none}}
 
 </style><link rel="stylesheet" href="/site.css">
 </head><body>
@@ -552,7 +558,6 @@ header h1 a{color:inherit;font:inherit;letter-spacing:inherit;text-decoration:no
 <main><div id="obj" class="panel"><button id="gen" aria-expanded="false" aria-controls="genpop">General</button></div><div id="bar" class="panel"></div><div id="stages"></div><div id="edit" class="panel" hidden><canvas id="ed"></canvas><div id="ctx" class="panel" hidden></div><p class="hint" id="edhint">Draw an outline<span class="maus"> with the mouse</span>.<br><span class="mute sm">The shape closes when you let go. After that you can move every line and every point.</span></p></div>
 <nav id="view" class="panel"><div id="colors"><div id="quick" role="group" aria-label="Colors"></div><button id="look" aria-expanded="false" aria-controls="lookpop" aria-label="See more colors">see more</button></div><button id="xp" aria-expanded="false" aria-controls="set">Expert settings</button></nav><button class="grip" id="gripV" data-side="v"><i></i></button><button id="fold"><i></i></button><p id="say"></p><div id="run" class="panel"></div><div id="tele" class="panel"><p id="verdict" hidden></p><div id="figs"></div><canvas id="chart" aria-label="Readings over time"></canvas><div id="coef"></div><button id="more"><i></i><span></span></button></div></main>
 <aside class="panel" id="set" hidden><div id="sethead"><h2>Expert settings</h2><button id="xclose">Close</button></div><div id="form"></div></aside>
-<button class="grip" id="gripX" data-side="x"><i></i></button>
 <div id="toast" role="status" hidden></div><div id="fail" hidden></div>
 <div id="turn" hidden><i aria-hidden="true"></i><b>Rotate your phone</b><p>The wind tunnel needs the width. Drawing and testing work best in landscape.</p><button id="turnit" class="pri">Rotate for me</button><button id="stay">Continue in portrait</button></div>
 <script>
@@ -1420,6 +1425,7 @@ const db = { designs: mem.designs || [], cur: mem.cur || 't-formel', b: mem.b ||
 /* Die angesetzten Räder gibt es nicht mehr: aus eigenen Entwürfen entfernen (Vorlagen behalten ihre) */
 for (const d of db.designs) { const G = d.shapes.filter(s => s.wheel && s.ghost && s.grp), mine = G.filter(g => { const w = d.shapes.find(s => s.wheel && !s.ghost && s.grp === g.grp); if (!w) return false; const y = g.pts.map(p => p.y), lo = Math.min(...y), r = (Math.max(...y) - lo) / 2; return Math.abs((Math.min(...w.pts.map(p => p.y)) - lo) / r - .48) < .02; }).map(g => g.grp); if (mine.length) { d.shapes = d.shapes.filter(s => !mine.includes(s.grp)); delete db.best[d.id]; } }
 for (const k in db.best) if (db.best[k].v !== 3) delete db.best[k];
+delete db.ui.x; /* Expert settings haben seit web-32 eine feste Breite */
 if (!db.ui.n28) { db.ui.n28 = 1; delete db.ui.l; } /* linke Spalte seit web-28 schmaler: eine früher gezogene Breite gilt einmal nicht mehr */
 /* Während der Suche steht im Design gerade ein Versuch. Gespeichert wird die beste Form, damit ein Neuladen sie behält */
 const kept = () => lab && lab.good ? db.designs.map(d => d === lab.des ? { ...d, shapes: lab.good } : d) : db.designs;
@@ -1470,7 +1476,7 @@ function go(s, d) {
   if (PHONE.matches && (was === 'draw') !== (s === 'draw')) scrollTo(0, 0); stage = s; shape(false); probing = false; document.querySelectorAll('#stage button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.s === 'draw') === (s === 'draw'))); const w = s === 'draw'; $('#edit').hidden = !w; $('#view').hidden = w; $('main').classList.toggle('draw', w); $('#stages').hidden = $('#tele').hidden = w; panel();
   library(); objbar(); bar(); run(); if (w) { form(); ed.size(); ed.fit(); return; } load(); form();
 }
-function panel() { const on = db.xp && stage !== 'draw'; $('#set').hidden = !on; document.body.classList.toggle('xp', on); XP.setAttribute('aria-expanded', on); widths(); }
+function panel() { const on = db.xp && stage !== 'draw'; $('#set').hidden = !on; document.body.classList.toggle('xp', on); XP.setAttribute('aria-expanded', on); marks(); widths(); seat(); }
 $('#stage').onclick = e => { const s = e.target.closest('button')?.dataset.s; if (s && (s === 'draw') !== (stage === 'draw')) s === 'test' && ret != null ? $('#totest').click() : go(s); }; $('#new').onclick = () => go('draw', blank());
 /* Vergleich: Feld A und B, jedes mit eigener Farbe; ein Klick links belegt das markierte Feld */
 let slot = 0, ret = null; const beside = () => S.scene === 'fall' || LAND.matches || NIEDRIG.matches; /* quer am Handy und in niedrigen Fenstern ist nebeneinander mehr Platz */ const WHERE = () => beside() ? ['Left', 'Right'] : ['Top', 'Bottom'], inSlot = i => i ? db.b : db.cur;
@@ -1482,6 +1488,14 @@ function objbar() {
   $('#cmp').onclick = () => duo ? go('test') : duel(d); if ($('#edt')) $('#edt').onclick = () => go('draw', own(d.id) ? d : clone(d, d.name + ' copy'));
   o.querySelectorAll('[data-slot]').forEach(b => b.onclick = () => { slot = +b.dataset.slot; if (db.ui.l0) { db.ui.l0 = 0; layout(); } objbar(); library(); }); o.querySelectorAll('[data-ed]').forEach(b => b.onclick = () => { const i = +b.dataset.ed, x = design(inSlot(i)); db.back = db.cur; const y = own(x.id) ? x : clone(x, x.name + ' copy'); go('draw', y); ret = i; objbar(); });
 }
+/* Gruppen der Expert settings. Dieselben Überschriften stehen rechts unter „Expert settings“: Ein Klick dort öffnet genau diese Gruppe mit allem darin, die anderen bleiben zu.
+   db.ui.g: offene Gruppen */
+const GRP = { obj: ['Object', ['opt', 'objekt', 'hitze']], vis: ['Visualization', ['bild']], air: ['Scene and air', ['szene', 'luft']], ana: ['Analysis and simulation', ['polar', 'mess', 'modell', 'check']] };
+const XL = document.createElement('div'); XL.id = 'xlist'; XL.className = 'opt'; XL.setAttribute('role', 'group'); XL.setAttribute('aria-label', 'Sections of the expert settings'); XL.innerHTML = Object.entries(GRP).map(([k, [n]]) => `<button data-p="${k}"><span>${n}</span></button>`).join('');
+const groups = () => db.ui.g || ['obj'];
+function marks() { XL.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', db.xp && groups().includes(b.dataset.p))); }
+XL.onclick = e => { const k = e.target.closest('button')?.dataset.p; if (!k) return; hidePops(); db.ui.g = [k]; db.open = [...new Set([...db.open, ...GRP[k][1]])]; db.xp = true; save(); panel(); form(); $('#set').scrollTop = 0; if (PHONE.matches) $('#set').scrollIntoView({ block: 'start', behavior: 'smooth' }); };
+$('#form').addEventListener('click', e => { const k = e.target.closest('.xh')?.dataset.p; if (!k) return; const on = !groups().includes(k); db.ui.g = on ? [...groups(), k] : groups().filter(x => x !== k); if (on && !GRP[k][1].some(x => db.open.includes(x))) db.open.push(...GRP[k][1]); save(); marks(); form(); $(`#form .xh[data-p=${k}]`).focus({ preventScroll: true }); });
 XP.onclick = () => { hidePops(); db.xp = !db.xp; save(); panel(); form(); if (db.xp && PHONE.matches) $('#set').scrollIntoView({ block: 'start', behavior: 'smooth' }); };
 $('#xclose').onclick = () => { db.xp = false; save(); panel(); if (PHONE.matches) scrollTo(0, 0); };
 
@@ -1541,7 +1555,7 @@ const TOOLS = [['frei', 'Freehand'], ['linie', 'Corners'], ['kreis', 'Circle'], 
 function bar() {
   const b = $('#bar'); if (stage === 'draw') { b.hidden = false; $('#view').innerHTML = ''; b.innerHTML = `<div class="seg" id="tools">${TOOLS.map(([k, n]) => `<button data-t="${k}" aria-pressed="${ed.tool === k}">${n}</button>`).join('')}</div><button id="adj" aria-pressed="${ed.tool === 'edit'}" ${ed.des.shapes.length ? '' : 'disabled'}>Edit points</button><button id="prof">Airfoil</button><button id="cut" aria-pressed="${ed.cut}">${'Cut hole'}</button><span class="sp"></span><button class="zenonly" id="unzen">Exit full screen</button><button id="undo" ${ed.hi > 0 ? '' : 'disabled'}>Undo</button><button id="redo" ${ed.hi < ed.hist.length - 1 ? '' : 'disabled'}>Redo</button>`; $('#tools').onclick = e => e.target.dataset.t && ed.setTool(e.target.dataset.t); $('#adj').onclick = () => ed.setTool('edit'); $('#cut').onclick = () => { ed.cut = !ed.cut; if (ed.cut && ed.tool === 'edit') ed.tool = 'frei'; bar(); ed.draw(); }; $('#undo').onclick = () => ed.undo(-1); $('#redo').onclick = () => ed.undo(1); $('#unzen').onclick = unzen; $('#prof').onclick = () => { ed.prof = !ed.prof; ed.draw(); }; return; }
   b.hidden = true; const n = $('#view'), it = (k, on, t, u = '', tip = '') => `<button data-k="${k}" aria-pressed="${on}" title="${esc(tip)}"><span>${t}</span>${u ? `<small>${u}</small>` : ''}</button>`, UN = { tempo: 'km/h', druck: 'Pa', hitze: '°C' };
-  n.innerHTML = `<h3>Scene</h3><div id="scn" class="opt" role="group" aria-label="Scene">${Object.entries(SCN).map(([k, v]) => it(k, S.scene === k, v[0], '', v[1])).join('')}</div><h3>View</h3><div id="fld" class="opt" role="group" aria-label="What the picture shows">${Object.entries(FLD).map(([k, v]) => it(k, S.view.field === k, v[0], UN[k], v[1])).join('')}</div><h3>Extras</h3><div id="ext" class="opt" role="group" aria-label="Extras"></div><button class="zenonly" id="unzen">Exit full screen</button>`; n.prepend(COL); $('#ext').after(XP); say(); extras(); drop(); $('#unzen').onclick = unzen;
+  n.innerHTML = `<h3>Scene</h3><div id="scn" class="opt" role="group" aria-label="Scene">${Object.entries(SCN).map(([k, v]) => it(k, S.scene === k, v[0], '', v[1])).join('')}</div><h3>View</h3><div id="fld" class="opt" role="group" aria-label="What the picture shows">${Object.entries(FLD).map(([k, v]) => it(k, S.view.field === k, v[0], UN[k], v[1])).join('')}</div><h3>Extras</h3><div id="ext" class="opt" role="group" aria-label="Extras"></div><button class="zenonly" id="unzen">Exit full screen</button>`; n.prepend(COL); $('#ext').after(XP, XL); say(); extras(); drop(); $('#unzen').onclick = unzen;
   $('#scn').onclick = e => { const k = e.target.closest('button')?.dataset.k; if (!k || k === S.scene) return; stopLab(); vorher(); S.scene = k; S.zoom = 1; tuns.forEach(zoomHome); shape(false); tuns.forEach(t => t.drive = null); save(); bar(); $('#stages').classList.toggle('side', stage === 'duel' && beside()); restart(); form(); objbar(); library(); };
   $('#fld').onclick = e => { const k = e.target.closest('button')?.dataset.k; if (k) field(k === S.view.field ? 'leer' : k); };
 }
@@ -1575,13 +1589,16 @@ function run() {
 }
 /* Fallen lassen und Abspieltempo: im Bild neben der Fallhöhe, im Vollbild und am Handy in der Spalte */
 const fallctl = document.createElement('div'); fallctl.id = 'fallctl'; fallctl.innerHTML = `<div class="pace"><input type="range" data-k="play" min="-2" max="2" step="1" aria-label="Playback speed"><div aria-hidden="true"><span>¼×</span><span>½×</span><span>1×</span><span>2×</span><span>4×</span></div></div><button class="pri drop"></button>`; fallctl.querySelector('.drop').onclick = act;
-/* Obere Zeile (Constantin, 24.12.): Objekt, Knöpfe, General und Farben stehen im Kopf neben dem Namen (data-zeile=kopf).
-   Reicht die Breite nicht, fällt erst „by“ weg, dann rutscht alles in eine eigene Zeile über dem Bild (data-zeile=eigen). Handy und Vollbild: wie im HTML */
+/* Obere Zeile, Variante A (Constantin, 24.12., 10:25): Objekt, Knöpfe, General und Farben stehen in einer eigenen Zeile über dem Bild (data-zeile=eigen), im Kopf steht nur der Name.
+   Reicht die Breite nicht, rutschen die Farben über Scene. Handy und Vollbild: wie im HTML */
 function seat() {
-  const b = document.body, o = $('#obj'), m = $('main'), head = $('header'), wide = MONITOR.matches && !LAND.matches && !b.classList.contains('zen'); b.classList.remove('nb');
-  if (!wide) { b.dataset.zeile = ''; if (o.parentNode !== m) m.prepend(o); if (stage !== 'draw' && COL.parentNode !== $('#view')) $('#view').prepend(COL); return; }
-  b.dataset.zeile = 'kopf'; if (o.parentNode !== head) head.append(o); if (COL.parentNode !== o || GEN.nextSibling !== COL) o.append(GEN, COL);
-  const eng = () => o.scrollWidth > o.clientWidth + 1; if (eng()) b.classList.add('nb'); if (eng()) { b.classList.remove('nb'); b.dataset.zeile = 'eigen'; m.prepend(o); /* auch dort zu eng: Farben über Scene */ if (stage !== 'draw' && (o.offsetHeight > 58 || [...o.querySelectorAll('.slot button')].some(x => x.scrollWidth > x.clientWidth + 1))) $('#view').prepend(COL); }
+  const b = document.body, o = $('#obj'), wide = MONITOR.matches && !LAND.matches && !b.classList.contains('zen'), v = $('#view'); b.dataset.zeile = wide ? 'eigen' : '';
+  b.classList.remove('x1', 'x2');
+  if (!wide) { if (stage !== 'draw' && COL.parentNode !== v) v.prepend(COL); return; }
+  if (COL.parentNode !== o || GEN.nextSibling !== COL) o.append(GEN, COL);
+  if (stage !== 'draw' && (o.offsetHeight > 58 || [...o.querySelectorAll('.slot button')].some(x => x.scrollWidth > x.clientWidth + 1))) v.prepend(COL);
+  /* Niedrige Fenster: erst engere Zeilen (x1), dann ohne die Überschriften unter „Expert settings“ (x2) */
+  const zu = () => v.scrollHeight > v.clientHeight + 1; if (zu()) b.classList.add('x1'); if (zu()) b.classList.add('x2'); if (b.classList.contains('x2')) { b.classList.remove('x1'); if (zu()) b.classList.add('x1'); }
 }
 function drop() { widths(); seat();
   const t = tuns[0]; if (S.scene !== 'fall' || stage === 'draw' || !t) return fallctl.remove(); const z = document.body.classList.contains('zen') || PHONE.matches || LAND.matches || (FLACH.matches || stage === 'duel') && !db.ui.v0, home = z ? $('#view') : tuns[tuns.length - 1].el; if (fallctl.parentNode !== home) z ? home.prepend(fallctl) : home.append(fallctl);
@@ -1606,22 +1623,22 @@ function act() { if (S.scene !== 'fall') return; document.querySelectorAll('.car
 
 /* ---------- Experteneinstellungen ---------- */
 function form() {
-  const f = $('#form'); if ($('#set').hidden) { f.innerHTML = ''; return; } const top = $('#set').scrollTop, d = design(db.cur), A = air(S), w = WORLDS[S.world], G = (id, n, sum, body) => `<details data-g="${id}" ${db.open.includes(id) ? 'open' : ''}><summary>${n}<span>${sum}</span></summary><div class="in">${body}</div></details>`, dr = S.scene === 'strasse'; let sz = '';
+  const f = $('#form'); if ($('#set').hidden) { f.innerHTML = ''; return; } const top = $('#set').scrollTop, d = design(db.cur), A = air(S), w = WORLDS[S.world], G = (id, n, sum, body) => `<details data-g="${id}" ${db.open.includes(id) ? 'open' : ''}><summary>${n}<span>${sum}</span></summary><div class="in">${body}</div></details>`, dr = S.scene === 'strasse', X = k => `<section${groups().includes(k) ? ' class="on"' : ''}><h3><button class="xh" data-p="${k}" aria-expanded="${groups().includes(k)}">${GRP[k][0]}</button></h3><div class="xb">`, Z = '</div></section>'; let sz = '';
   if (S.scene === 'kanal') sz = row('v', 'Wind', 0, 370, 1, 'km/h') + row('alpha', 'Angle of attack', -180, 180, .5, '°') + ck('walls', 'Closed tunnel walls');
   else if (S.scene === 'strasse') sz = row('v', d.car ? 'Driving speed' : 'Wind', 0, 370, 1, 'km/h') + (d.car ? row('head', 'Headwind', 0, 100, 1, 'km/h') : '') + row('ride', 'Extra clearance', 0, 1, .01, 'cm', 100) + (d.car ? ck('belt', 'Moving road') + '<p class="mute sm">On: the road moves under the car, as in real driving. Off: the floor stands still, as in a simple wind tunnel.</p>' : '');
   else sz = seg('fall', [['aufprall', 'With impact'], ['endlos', 'Endless']]) + (S.fall === 'aufprall' ? row('h', 'Drop height', 1, 500, 1, 'm') : '') + row('startA', 'Tilt angle', -180, 180, 1, '°') + row('side', 'Crosswind', 0, 120, 1, 'km/h') + ck('vac', 'Vacuum, no air resistance');
   const lock = !own(d.id), P2 = d.shapes.filter(s => s.pts.length > 2 && !s.cut && !(s.ghost && !s.wheel)).map(s => outline(s.pts, 6)), B = P2.length ? bbox(P2) : { w: 0, h: 0 }, fi = (k, n, v) => `<div><label for="d-${k}">${n}</label><input type="number" id="d-${k}" data-d="${k}" value="${+(+v).toPrecision(4)}" min="0" step="any" ${lock ? 'disabled' : ''}></div>`;
   /* Gruppen: erst das Objekt, dann das Bild, dann die Umgebung, zuletzt Allgemeines */
-  f.innerHTML = `<h3>Object</h3>` + G('opt', 'Improve shape', (db.goal || 'cd') === 'cd' ? 'low drag' : 'high downforce', `<p class="mute sm">Changes the outline in small steps and keeps only what works better. Length and area stay the same.</p><div class="seg">${[['cd', 'Low drag'], ['down', 'High downforce']].map(([k, n]) => `<button data-goal="${k}" aria-pressed="${(db.goal || 'cd') === k}">${n}</button>`).join('')}</div><button data-l="opt">${lab && lab.k === 'opt' ? lab.check ? 'Keep without checking' : 'Stop and keep' : 'Start improving'}</button><p id="labmsg" class="sm"></p>`)
+  f.innerHTML = X('obj') + G('opt', 'Improve shape', (db.goal || 'cd') === 'cd' ? 'low drag' : 'high downforce', `<p class="mute sm">Changes the outline in small steps and keeps only what works better. Length and area stay the same.</p><div class="seg">${[['cd', 'Low drag'], ['down', 'High downforce']].map(([k, n]) => `<button data-goal="${k}" aria-pressed="${(db.goal || 'cd') === k}">${n}</button>`).join('')}</div><button data-l="opt">${lab && lab.k === 'opt' ? lab.check ? 'Keep without checking' : 'Stop and keep' : 'Start improving'}</button><p id="labmsg" class="sm"></p>`)
     + G('objekt', 'Size and surface', num(B.w, 2) + ' × ' + num(B.h, 2) + ' m', `<div class="fields">${fi('len', 'Length, m', B.w)}${fi('hei', 'Height, m', B.h)}${fi('width', 'Width, m', d.width)}${fi('mass', 'Mass, kg', d.mass)}${fi('power', 'Engine, hp', d.power || 100)}</div>${lock ? '<p class="mute sm">Templates can’t be changed. “Edit a copy” at the top turns one into your own design.</p>' : ''}` + row('rough', 'Roughness', 0, 1, .05, '%', 100) + '<p class="mute sm">A rough surface makes the boundary layer turbulent earlier. At medium speed this lowers the drag of round bodies, as on a golf ball. At high speed, roughness only adds drag.</p>')
     + G('hitze', 'Temperature', num(S.hotT, 0) + ' °C', row('hotT', 'Object', S.temp + 1, S.world === 'wasser' ? 100 : 1200, 1, '°C') + '<p class="mute sm">Shown in the “Temperature” view. Without heating, the object always stays 1 °C warmer than its surroundings.</p>')
-    + `<h3>Visualization</h3>` + G('bild', 'Flow display', 'lines, arrows, contrast', `<div class="cks">${ck('view.lines', 'Streamlines')}${ck('view.anim', 'Flow animation')}${ck('view.parts', 'Particles')}${ck('view.skin', 'Surface pressure')}${ck('view.arrows', 'Pressure arrows')}${ck('view.forces', 'Force arrows')}${ck('view.mean', 'Time average')}${ck('view.trail', 'Fall path')}${ck('view.over', 'Lines in all views')}${ck('view.iso', 'Contour lines')}</div>` + row('view.count', 'Line count', 10, 110, 2) + row('view.lw', 'Line width', 1, 5, .5) + row('view.gain', 'Color contrast', .4, 3, .1, '×') + row('view.nozzles', 'Smoke nozzles', 6, 50, 1))
-    + `<h3>Scene and air</h3>` + G('szene', SCN[S.scene][0], S.scene === 'fall' ? num(S.h, 0) + ' m' : num(S.v, 0) + ' km/h', sz)
+    + Z + X('vis') + G('bild', 'Flow display', 'lines, arrows, contrast', `<div class="cks">${ck('view.lines', 'Streamlines')}${ck('view.anim', 'Flow animation')}${ck('view.parts', 'Particles')}${ck('view.skin', 'Surface pressure')}${ck('view.arrows', 'Pressure arrows')}${ck('view.forces', 'Force arrows')}${ck('view.mean', 'Time average')}${ck('view.trail', 'Fall path')}${ck('view.over', 'Lines in all views')}${ck('view.iso', 'Contour lines')}</div>` + row('view.count', 'Line count', 10, 110, 2) + row('view.lw', 'Line width', 1, 5, .5) + row('view.gain', 'Color contrast', .4, 3, .1, '×') + row('view.nozzles', 'Smoke nozzles', 6, 50, 1))
+    + Z + X('air') + G('szene', SCN[S.scene][0], S.scene === 'fall' ? num(S.h, 0) + ' m' : num(S.v, 0) + ' km/h', sz)
     + G('luft', 'Location and air', w.n, `<select data-k="world" aria-label="Place">${Object.entries(WORLDS).map(([k, v]) => `<option value="${k}" ${k === S.world ? 'selected' : ''}>${v.n}: ${v.d}</option>`).join('')}</select>` + (S.world === 'erde' ? row('alt', 'Altitude', 0, 12000, 50, 'm') + '<p class="mute sm">Air gets thinner and colder with altitude, so there is less drag. The temperature follows the standard atmosphere. The flow pattern stays almost the same.</p>' : '') + (S.world === 'wasser' ? '' : row('temp', 'Temperature', S.world === 'titan' ? -200 : S.world === 'jupiter' ? -160 : -90, S.world === 'venus' ? 120 : 60, 1, '°C')) + row('turb', 'Turbulence', 0, 20, 1, '%') + row('gust', 'Gusts', 0, 100, 5, '%') + `<div class="kv"><div><span>Density</span><b>${sig(A.rho)} kg/m³</b></div><div><span>Gravity</span><b>${num(A.g, 2)} m/s²</b></div><div><span>Viscosity</span><b>${num(A.mu * 1e6, 1)} µPa·s</b></div><div><span>Speed of sound</span><b>${num(A.a, 0)} m/s</b></div></div>`)
-    + `<h3>Analysis and simulation</h3>` + G('polar', 'Angle sweep', db.polar ? db.polar.name : 'Cd and Cl by angle', `<p class="mute sm">Runs through the angles of attack and plots Cd and Cl.</p><button data-l="polar">${lab && lab.k === 'polar' ? 'Cancel' : 'Start sweep'}</button><canvas id="polar" ${db.polar ? '' : 'hidden'}></canvas>`)
+    + Z + X('ana') + G('polar', 'Angle sweep', db.polar ? db.polar.name : 'Cd and Cl by angle', `<p class="mute sm">Runs through the angles of attack and plots Cd and Cl.</p><button data-l="polar">${lab && lab.k === 'polar' ? 'Cancel' : 'Start sweep'}</button><canvas id="polar" ${db.polar ? '' : 'hidden'}></canvas>`)
     + G('mess', 'All readings', 'table and CSV', '<div class="kv" id="live"></div><button data-l="csv">Save as CSV</button>')
     + G('modell', 'Simulation', S.quality === 'auto' ? 'automatic' : S.quality + ' cells', seg('wake', [['real', 'Realistic wake'], ['2d', 'Pure 2D']]) + ck('k3', 'Correct for finite width') + (S.scene === 'fall' ? '' : row('tempo', 'Simulation speed', .1, 2, .05, '×')) + `<div class="x" style="grid-template-columns:minmax(0,1fr) 208px"><label for="q">Grid</label><select id="q" data-k="quality"><option value="auto">Automatic, smooth</option>${NX.map(n => `<option value="${n}" ${String(S.quality) === String(n) ? 'selected' : ''}>${n} cells wide</option>`).join('')}</select></div>`)
-    + G('check', 'Physics check', 'against literature', `<table><tr><th>Cd in 2D</th><th>here</th><th>literature</th></tr>${CHECK.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</table><button data-l="cyl">Run cylinder test</button><p class="mute sm">Measured on a fine grid. Ranges show how much the average varies with measuring time. In the wind tunnel, forces and pressures are corrected for blockage, as in real wind tunnels. The pressure at the very front can still read up to about 10% off.</p><p class="mute sm">On large objects the boundary layer is too thin for the grid, so a wall model takes over. Comparing shapes works well. The lift of cars is the least reliable value, because in 2D the air under the car can’t escape sideways. To sign off a real design you need 3D CFD or a real wind tunnel.</p>`);
+    + G('check', 'Physics check', 'against literature', `<table><tr><th>Cd in 2D</th><th>here</th><th>literature</th></tr>${CHECK.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</table><button data-l="cyl">Run cylinder test</button><p class="mute sm">Measured on a fine grid. Ranges show how much the average varies with measuring time. In the wind tunnel, forces and pressures are corrected for blockage, as in real wind tunnels. The pressure at the very front can still read up to about 10% off.</p><p class="mute sm">On large objects the boundary layer is too thin for the grid, so a wall model takes over. Comparing shapes works well. The lift of cars is the least reliable value, because in 2D the air under the car can’t escape sideways. To sign off a real design you need 3D CFD or a real wind tunnel.</p>`) + Z;
   $('#set').scrollTop = top; polarChart(); if (lab) labmsg(); live();
 }
 $('#form').addEventListener('toggle', e => { const g = e.target.dataset.g; if (!g) return; db.open = db.open.filter(x => x !== g); if (e.target.open) db.open.push(g); save(); if (g === 'polar') polarChart(); if (g === 'mess') live(); }, true);
@@ -1903,11 +1920,11 @@ $('#file').onchange = async e => { const f = e.target.files[0]; e.target.value =
 const pop = (p, b, fill) => { const e = $(p), h = e.hidden; hidePops(); if (!h) return; if (fill) fill(); e.hidden = false; $(b).setAttribute('aria-expanded', 'true'); if (PHONE.matches) return e.style.cssText = ''; const r = $(b).getBoundingClientRect(), low = r.bottom + 8 + e.offsetHeight + 8 > innerHeight && p === '#lookpop' && COL.parentNode === $('#view'); /* passt es nicht darunter, dann links neben die Farben, damit sie sichtbar bleiben */ e.style.right = clamp(innerWidth - (low ? COL.getBoundingClientRect().left - 10 : r.right), 8, Math.max(8, innerWidth - e.offsetWidth - 8)) + 'px'; e.style.top = Math.max(8, Math.min(r.bottom + 8, innerHeight - e.offsetHeight - 8)) + 'px'; };
 $('#look').onclick = () => pop('#lookpop', '#look', lookPop); GEN.onclick = () => pop('#genpop', '#gen');
 $('#genpop').addEventListener('click', e => { if (!e.target.closest('button')) return; hidePops(); });
-$('#quick').onclick = e => { const b = e.target.closest('button'); if (!b) return; hidePops(); setLook(+b.dataset.i); theme(); tags(); };
-$('#lookpop').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.i) setLook(+b.dataset.i); else S.view.pal = b.dataset.p; theme(); tags(); };
-/* Seiten: am Rand ziehen ändert die Breite, ein Klick blendet die Seite aus und wieder ein. l Bibliothek, v Auswahl rechts, x Expert settings, r Regler unter dem Bild.
+$('#quick').onclick = e => { const b = e.target.closest('button'); if (!b) return; hidePops(); setLook(+b.dataset.i); theme(); tags(); seat(); };
+$('#lookpop').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.i) setLook(+b.dataset.i); else S.view.pal = b.dataset.p; theme(); tags(); seat(); };
+/* Seiten: am Rand ziehen ändert die Breite, ein Klick blendet die Seite aus und wieder ein. l Bibliothek, v Auswahl rechts, x Expert settings (feste Breite, nur über den Pfeil bei „Expert settings“ auf und zu), r Regler unter dem Bild.
    db.ui merkt sich die Breite (l, v, x) und was ausgeblendet ist (l0, v0, r0) */
-const SIDE = { l: ['Designs', 150, 420], v: ['Scene and view', 150, 340], x: ['Expert settings', 280, 520] };
+const SIDE = { l: ['designs', 150, 420], v: ['scene and view', 150, 340], x: ['Expert settings', 280, 520] };
 /* Das Bild behält eine Mindestbreite. Reicht der Platz nicht, werden die Spalten nur in der Anzeige schmaler, db.ui behält die gewünschte Breite */
 function widths() {
   place();
@@ -1924,15 +1941,15 @@ addEventListener('resize', () => { drop(); });
 function layout() {
   const u = db.ui, b = document.body; widths();
   for (const k of ['l0', 'v0', 'r0']) b.classList.toggle(k, !!u[k]);
-  document.querySelectorAll('.grip').forEach(g => { const k = g.dataset.side, n = SIDE[k][0], off = u[k + '0']; g.setAttribute('aria-expanded', !off); g.setAttribute('aria-label', (off ? 'Show ' : 'Hide ') + n); g.title = off ? 'Click to show' : 'Click to hide, drag to resize'; });
+  document.querySelectorAll('.grip').forEach(g => { const k = g.dataset.side, n = SIDE[k][0], off = u[k + '0']; g.setAttribute('aria-expanded', !off); g.setAttribute('aria-label', (off ? 'Show ' : 'Hide ') + n); g.title = g.getAttribute('aria-label'); });
   const f = $('#fold'); f.setAttribute('aria-expanded', !u.r0); f.title = u.r0 ? 'Show controls' : 'Hide controls'; f.setAttribute('aria-label', f.title);
   const m = $('#more'); b.classList.toggle('more', !!u.m); m.lastChild.textContent = u.m ? 'Less' : 'More'; m.setAttribute('aria-expanded', !!u.m); m.setAttribute('aria-label', u.m ? 'Show fewer readings' : 'Show all readings'); drop(); save();
 }
-function flip(k) { if (k === 'x') return $('#xclose').click(); db.ui[k + '0'] = db.ui[k + '0'] ? 0 : 1; layout(); fitEd(); }
+function flip(k) { db.ui[k + '0'] = db.ui[k + '0'] ? 0 : 1; layout(); fitEd(); }
 document.querySelectorAll('.grip').forEach(g => {
-  const k = g.dataset.side, box = { l: '#lib', v: '#view', x: '#set' }[k], [, lo, hi] = SIDE[k]; let d = null;
+  const k = g.dataset.side, box = { l: '#lib', v: '#view' }[k], [, lo, hi] = SIDE[k]; let d = null;
   g.addEventListener('pointerdown', e => { if (e.button) return; const r = $(box).getBoundingClientRect(); d = { x: e.clientX, w: db.ui[k + '0'] ? 0 : r.width, go: false }; g.setPointerCapture(e.pointerId); });
-  g.addEventListener('pointermove', e => { if (!d) return; const m = e.clientX - d.x; if (!d.go && Math.abs(m) < 5) return; d.go = true; g.classList.add('go'); const w = d.w + (k === 'l' ? m : -m); if (k !== 'x') db.ui[k + '0'] = w < lo * .6 ? 1 : 0; if (w >= lo * .6) db.ui[k] = Math.round(clamp(w, lo, hi)); layout(); });
+  g.addEventListener('pointermove', e => { if (!d) return; const m = e.clientX - d.x; if (!d.go && Math.abs(m) < 5) return; d.go = true; g.classList.add('go'); const w = d.w + (k === 'l' ? m : -m); db.ui[k + '0'] = w < lo * .6 ? 1 : 0; if (w >= lo * .6) db.ui[k] = Math.round(clamp(w, lo, hi)); layout(); });
   const end = e => { if (!d) return; const go = d.go; d = null; g.classList.remove('go'); if (go) { g.dataset.zog = 1; setTimeout(() => delete g.dataset.zog, 60); fitEd(); } }; g.addEventListener('pointerup', end); g.addEventListener('pointercancel', end);
   g.onclick = () => g.dataset.zog || flip(k); g.onkeydown = e => { const s = { ArrowLeft: -20, ArrowRight: 20 }[e.key]; if (!s || db.ui[k + '0']) return; e.preventDefault(); db.ui[k] = Math.round(clamp($(box).getBoundingClientRect().width + (k === 'l' ? s : -s), lo, hi)); layout(); fitEd(); };
 });
