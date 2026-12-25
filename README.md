@@ -9,6 +9,7 @@ Static site, served by GitHub Pages. No build step: what is in this folder is wh
 | `flowsimetric/` | constantinottner.com/flowsimetric/, the wind tunnel (one HTML file) |
 | `redline/` | constantinottner.com/redline/ |
 | `postflight/` | constantinottner.com/postflight/ |
+| `imprint/` | constantinottner.com/imprint/, imprint and privacy. Update it when a page starts to use a new service or to store data |
 | `site.css` | shared by all pages: smooth change between pages, link back to the homepage |
 
 LiveSky links to the Chrome Web Store.
