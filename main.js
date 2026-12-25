@@ -23,23 +23,27 @@ function moveDot() { list.style.setProperty('--dot', rows.find((r) => r.dataset.
 // On the way from a project to its picture the mouse crosses other projects. They are ignored for as long as it keeps
 // heading for the picture. When it stops or turns, the project under it shows at once.
 const stage = document.querySelector('.stage');
-let trail = []; // where the mouse was during the last moment
-addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') trail = [...recent(), { x: e.clientX, y: e.clientY, t: performance.now() }]; }, true);
-const recent = () => trail.filter((p) => performance.now() - p.t < 100);
+let trail = []; // the last places of the mouse
+addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') trail = [...trail.filter((p) => e.timeStamp - p.t < 400), { x: e.clientX, y: e.clientY, t: e.timeStamp }]; }, true);
 function headingForPicture() {
-  const path = recent(), a = path[0], b = path.at(-1);
+  const b = trail.at(-1);
+  if (!b || performance.now() - b.t > 100) return false; // it has stopped
+  const a = trail.find((p) => p !== b && b.t - p.t < 100) ?? trail.at(-2);
   if (!a || b.x - a.x < 2) return false;
   const box = stage.getBoundingClientRect(), edge = Math.max(box.left + box.width * .17, b.x + 40); // the picture fades in at its left
   const y = b.y + (b.y - a.y) / (b.x - a.x) * (edge - b.x), spare = box.height * .1;
   return y > box.top - spare && y < box.bottom + spare;
 }
-function arrive(id) {
-  if (id !== current && headingForPicture()) wait = setTimeout(arrive, 30, id);
+// A timer that comes late means the browser was busy and mouse moves are still waiting: look again, but not forever.
+function arrive(id, due, late = 0) {
+  if (id !== current && late < 6 && performance.now() - due > 25) look(id, 30, late + 1);
+  else if (id !== current && headingForPicture()) look(id, 30, late);
   else pick(id);
 }
+function look(id, pause, late) { clearTimeout(wait); wait = setTimeout(arrive, pause, id, performance.now() + pause, late); }
 rows.forEach((r) => {
   const link = r.firstElementChild, id = r.dataset.id;
-  link.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { clearTimeout(wait); wait = setTimeout(arrive, PAUSE, id); } });
+  link.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') look(id, PAUSE); });
   link.addEventListener('pointerleave', () => clearTimeout(wait));
   link.addEventListener('focus', () => { if (link.matches(':focus-visible')) pick(id); });
   // touch: the first tap shows the picture, the second one opens the project
