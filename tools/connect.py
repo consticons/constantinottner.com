@@ -3,10 +3,13 @@
 Run `python3 tools/connect.py` after replacing a project folder. It adds the link back to the
 homepage, the shared stylesheet, the preview tags for shared links and the right LinkedIn address.
 Flowsimetric is a single full-screen app and only gets the shared stylesheet.
+At the end it renews the version numbers of the homepage's files (see stamp.py).
 Running it twice changes nothing.
 """
 import pathlib
 import re
+
+from stamp import stamp
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SITE = 'https://constantinottner.com'
@@ -60,3 +63,5 @@ if page.exists():
         html = html.replace('</head>', '<link rel="stylesheet" href="/site.css">\n</head>', 1)
         page.write_text(html, encoding='utf-8')
     print('connected flowsimetric')
+
+print('stamped', ', '.join(stamp()) or 'nothing, all numbers are current')

@@ -3,8 +3,8 @@
 // The flow around the car is solved beforehand (air-formel.bin). The answer to the moving body is solved here, for every picture:
 // the air goes around the body, around the car and along the road at the same time.
 // Every line is smoke that remembers where it came from. So nothing jumps: a line is pushed away, and the wind carries the bend off.
-import { context, program, fit } from './gl.js';
-import { paintCar, CARS } from './cars.js';
+import { context, program, fit } from './gl.js?v=b0c79f99';
+import { paintCar, CARS } from './cars.js?v=60975564';
 
 // ---- the knobs ----
 const UNDER = 2, WING = 4;  // lines under the car, and between the car and its rear wing
@@ -152,7 +152,7 @@ function free(x, y, R) {
 }
 
 export async function windtunnel(canvas) {
-  const gl = context(canvas), air = await loadAir('/scenes/air-formel.bin'), flat = (more) => `void main() { vec2 q = vec2(gl_VertexID % 2, gl_VertexID / 2) * 2.; ${more} gl_Position = vec4(q * 2. - 1., 0., 1.); }`;
+  const gl = context(canvas), air = await loadAir('/scenes/air-formel.bin?v=22b7e78b'), flat = (more) => `void main() { vec2 q = vec2(gl_VertexID % 2, gl_VertexID / 2) * 2.; ${more} gl_Position = vec4(q * 2. - 1., 0., 1.); }`;
   const lines = program(gl, flat(''), FRAGMENT), [answer, flow, smoke] = [ANSWER, FLOW, SMOKE].map((f) => program(gl, 'out vec2 at;\n' + flat('at = q;'), f)), able = !!gl.getExtension('EXT_color_buffer_float') || !!gl.getExtension('EXT_color_buffer_half_float');
   const sheets = Array.from({ length: 7 }, () => { const x = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, x); for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); return x; });
   let [airT, carT, answerT, now, before, puff, puffBefore] = sheets; const on = (unit, x) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, x); };

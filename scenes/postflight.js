@@ -1,7 +1,7 @@
 // Postflight: a planet of blocks. A white field opens, one stone in it is wrong. It sends a small signal,
 // and then everything around it turns orange. The view goes back to that one stone, it is fixed,
 // and the whole planet turns white at once. Drag turns the planet, blocks stand up under the mouse.
-import { context, program, fit } from './gl.js';
+import { context, program, fit } from './gl.js?v=b0c79f99';
 
 // ---- the knobs ----
 const STORY = {              // when each part starts and ends, in seconds

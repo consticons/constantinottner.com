@@ -1,7 +1,7 @@
-import { windtunnel } from './scenes/windtunnel.js';
-import { livesky } from './scenes/livesky.js';
-import { redline } from './scenes/redline.js';
-import { postflight } from './scenes/postflight.js';
+import { windtunnel } from './scenes/windtunnel.js?v=45638e84';
+import { livesky } from './scenes/livesky.js?v=06b741a9';
+import { redline } from './scenes/redline.js?v=48f72bd0';
+import { postflight } from './scenes/postflight.js?v=efe64231';
 
 // Project list: hovering or focusing a project shows its picture and moves the dot.
 const list = document.querySelector('#projects');
@@ -114,7 +114,8 @@ scenes.forEach(load);
 addEventListener('load', () => setTimeout(async () => {
   if (navigator.connection?.saveData) return;
   for (const page of ['/flowsimetric/', '/redline/', '/postflight/']) {
-    const html = await (await fetch(page)).text().catch(() => ''), files = [...html.matchAll(/(?:href|src)="(?:\.\/)?((?:assets\/)?[\w.-]+\.(?:js|css|jpg))"/g)].map((q) => page + q[1]).filter((f) => !/og\.jpg/.test(f));
+    // no-cache asks the server whether the page is still the same, so that an update shows at once and not after 10 minutes
+    const html = await fetch(page, { cache: 'no-cache' }).then((r) => (r.ok ? r.text() : '')).catch(() => ''), files = [...html.matchAll(/(?:href|src)="(?:\.\/)?((?:assets\/)?[\w.-]+\.(?:js|css|jpg))"/g)].map((q) => page + q[1]).filter((f) => !/og\.jpg/.test(f));
     for (const f of new Set(files)) document.head.append(Object.assign(document.createElement('link'), { rel: 'prefetch', href: f, ...(f.endsWith('.js') ? { crossOrigin: 'anonymous' } : {}) }));
   }
 }, 3500));
