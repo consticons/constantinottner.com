@@ -3,6 +3,7 @@
 Run `python3 tools/connect.py` after replacing a project folder. It adds the link back to the
 homepage, the shared stylesheet, the preview tags for shared links and the right LinkedIn address.
 Flowsimetric is a single full-screen app and only gets the shared stylesheet.
+It also adds the visitor count (Cloudflare Web Analytics) to every page.
 At the end it renews the version numbers of the homepage's files (see stamp.py).
 Running it twice changes nothing.
 """
@@ -63,5 +64,17 @@ if page.exists():
         html = html.replace('</head>', '<link rel="stylesheet" href="/site.css">\n</head>', 1)
         page.write_text(html, encoding='utf-8')
     print('connected flowsimetric')
+
+# Visitor numbers: Cloudflare Web Analytics, without cookies. The token is public. Numbers: dash.cloudflare.com, Web Analytics.
+BEACON = ("<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' "
+          "data-cf-beacon='{\"token\": \"1e48c87ab7d346baa7eca8de142ce4fe\"}'></script><!-- End Cloudflare Web Analytics -->")
+for name in ['index.html', '404.html', 'flowsimetric/index.html', 'redline/index.html', 'redline/app/index.html', 'postflight/index.html', 'postflight/app/index.html']:
+    page = ROOT / name
+    html = page.read_text(encoding='utf-8') if page.exists() else ''
+    if html and 'cloudflareinsights.com' not in html:
+        before, end, after = html.rpartition('</body>')
+        assert end, f'{name}: no </body> found'
+        page.write_text(before + BEACON + '\n' + end + after, encoding='utf-8')
+        print('counts visitors:', name)
 
 print('stamped', ', '.join(stamp()) or 'nothing, all numbers are current')
