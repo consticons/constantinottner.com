@@ -1,7 +1,7 @@
 // Redline: the data centre cooling plant from the project page as a drawing you can turn.
 // The machines are only ink on black: a few fine lines, one pixel wide. The orange flow is real 3D. The floor mirrors both.
 // It turns slowly by itself. Drag turns it, the mouse wheel zooms to where the mouse is.
-import { context, program, fit } from './gl.js';
+import { context, program, fit } from './gl.js?v=b0c79f99';
 
 // ---- the knobs ----
 const TURN = 3.2;            // degrees per second when nobody touches it
@@ -84,7 +84,7 @@ void main() {
 
 export async function redline(canvas) {
   const gl = context(canvas, { antialias: true, depth: true });
-  const plant = await load('/scenes/plant.bin'), surface = program(gl, VERTEX, SURFACE), flow = program(gl, VERTEX, FLOW), draw = program(gl, 'void main() { gl_Position = vec4(vec2(gl_VertexID % 2, gl_VertexID / 2) * 4. - 1., 0., 1.); }', DRAW);
+  const plant = await load('/scenes/plant.bin?v=90fa301c'), surface = program(gl, VERTEX, SURFACE), flow = program(gl, VERTEX, FLOW), draw = program(gl, 'void main() { gl_Position = vec4(vec2(gl_VertexID % 2, gl_VertexID / 2) * 4. - 1., 0., 1.); }', DRAW);
   gl.enable(gl.DEPTH_TEST); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   const body = gl.createVertexArray(), none = gl.createVertexArray(); gl.bindVertexArray(body);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, plant.vertices, gl.STATIC_DRAW);

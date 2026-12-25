@@ -69,7 +69,7 @@ function draw(g, W, H, t, mouse, dt) {
 }
 
 export async function livesky(canvas) {
-  map = await (await fetch('/img/map.json')).json(); flights = map.flights.map(prepare);
+  map = await (await fetch('/img/map.json?v=144218a4')).json(); flights = map.flights.map(prepare);
   let last = 0;
   return (t, since, mouse) => {
     const dt = Math.min(.1, Math.max(0, t - last)); last = t;
