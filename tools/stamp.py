@@ -13,7 +13,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 # Files that are loaded by others come first, because their number changes the file that loads them.
 ORDER = ['scenes/gl.js', 'scenes/cars.js', 'scenes/windtunnel.js', 'scenes/livesky.js', 'scenes/redline.js',
-         'scenes/postflight.js', 'main.js', 'index.html', '404.html']
+         'scenes/postflight.js', 'main.js', 'index.html', '404.html', 'imprint/index.html']
 # './gl.js', './scenes/redline.js', '/scenes/plant.bin', '/img/map.json', "/main.js", "/style.css"
 LINK = re.compile(r'''(['"])((?:\./|/)(?:[\w-]+/)*[\w-]+\.(?:js|css|bin|json))(?:\?v=\w+)?\1''')
 SHARED = {'/site.css'}  # the project pages load it without a number, so one copy serves all
