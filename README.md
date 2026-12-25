@@ -37,6 +37,10 @@ Flowsimetric: replace `flowsimetric/index.html` and `flowsimetric/og.jpg`, then 
 
 `CNAME` holds the domain. Do not delete it.
 
+## Visitor numbers
+
+Every page loads Cloudflare Web Analytics (no cookies). `tools/connect.py` adds it, so run that after replacing a project folder. The numbers are in the Cloudflare dashboard under Observability, Analytics, Web analytics.
+
 ## Licenses
 
 `licenses.txt` lists the fonts and libraries used by all pages. Add new ones there.
