@@ -7,7 +7,7 @@ import { postflight } from './scenes/postflight.js';
 const list = document.querySelector('#projects');
 const rows = [...list.children];
 const pics = [...document.querySelectorAll('.stage [data-for]')];
-const STAY = 400; // milliseconds on a project before its picture shows
+const PAUSE = 90; // milliseconds on a project before its picture shows, so that sweeping over the list does not flash every picture
 let current = 'windtunnel', previewed = current, wait = 0;
 
 function pick(id) {
@@ -19,20 +19,27 @@ function pick(id) {
   moveDot(); play();
 }
 function moveDot() { list.style.setProperty('--dot', rows.find((r) => r.dataset.id === current).offsetTop + 'px'); }
+
+// On the way from a project to its picture the mouse crosses other projects. They are ignored for as long as it keeps
+// heading for the picture. When it stops or turns, the project under it shows at once.
+const stage = document.querySelector('.stage');
+let trail = []; // where the mouse was during the last moment
+addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') trail = [...recent(), { x: e.clientX, y: e.clientY, t: performance.now() }]; }, true);
+const recent = () => trail.filter((p) => performance.now() - p.t < 100);
+function headingForPicture() {
+  const path = recent(), a = path[0], b = path.at(-1);
+  if (!a || b.x - a.x < 2) return false;
+  const box = stage.getBoundingClientRect(), edge = Math.max(box.left + box.width * .17, b.x + 40); // the picture fades in at its left
+  const y = b.y + (b.y - a.y) / (b.x - a.x) * (edge - b.x), spare = box.height * .1;
+  return y > box.top - spare && y < box.bottom + spare;
+}
+function arrive(id) {
+  if (id !== current && headingForPicture()) wait = setTimeout(arrive, 30, id);
+  else pick(id);
+}
 rows.forEach((r) => {
   const link = r.firstElementChild, id = r.dataset.id;
-  // The picture changes only when the mouse stays on a project. Crossing it on the way to the picture does not count:
-  // as long as the mouse keeps moving to the right, the wait starts again.
-  let from = null;
-  const stay = () => { clearTimeout(wait); wait = setTimeout(pick, STAY, id); };
-  link.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { from = { x: e.clientX, y: e.clientY }; stay(); } });
-  link.addEventListener('pointermove', (e) => {
-    if (e.pointerType !== 'mouse' || !from) return;
-    const dx = e.clientX - from.x, dy = e.clientY - from.y;
-    if (Math.hypot(dx, dy) < 8) return;
-    if (dx > Math.abs(dy) * .4 && id !== current) stay();
-    from = { x: e.clientX, y: e.clientY };
-  });
+  link.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { clearTimeout(wait); wait = setTimeout(arrive, PAUSE, id); } });
   link.addEventListener('pointerleave', () => clearTimeout(wait));
   link.addEventListener('focus', () => { if (link.matches(':focus-visible')) pick(id); });
   // touch: the first tap shows the picture, the second one opens the project
