@@ -7,6 +7,7 @@ import { postflight } from './scenes/postflight.js';
 const list = document.querySelector('#projects');
 const rows = [...list.children];
 const pics = [...document.querySelectorAll('.stage [data-for]')];
+const STAY = 400; // milliseconds on a project before its picture shows
 let current = 'windtunnel', previewed = current, wait = 0;
 
 function pick(id) {
@@ -20,8 +21,18 @@ function pick(id) {
 function moveDot() { list.style.setProperty('--dot', rows.find((r) => r.dataset.id === current).offsetTop + 'px'); }
 rows.forEach((r) => {
   const link = r.firstElementChild, id = r.dataset.id;
-  // a short pause, so that sweeping over the list does not flash every picture
-  link.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { clearTimeout(wait); wait = setTimeout(pick, 70, id); } });
+  // The picture changes only when the mouse stays on a project. Crossing it on the way to the picture does not count:
+  // as long as the mouse keeps moving to the right, the wait starts again.
+  let from = null;
+  const stay = () => { clearTimeout(wait); wait = setTimeout(pick, STAY, id); };
+  link.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { from = { x: e.clientX, y: e.clientY }; stay(); } });
+  link.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse' || !from) return;
+    const dx = e.clientX - from.x, dy = e.clientY - from.y;
+    if (Math.hypot(dx, dy) < 8) return;
+    if (dx > Math.abs(dy) * .4 && id !== current) stay();
+    from = { x: e.clientX, y: e.clientY };
+  });
   link.addEventListener('pointerleave', () => clearTimeout(wait));
   link.addEventListener('focus', () => { if (link.matches(':focus-visible')) pick(id); });
   // touch: the first tap shows the picture, the second one opens the project
