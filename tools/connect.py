@@ -29,7 +29,6 @@ for name, picture in PREVIEW.items():
         by = f'<a class="co-by{short}" href="/" title="All projects by Constantin Ottner">{CHEVRON}<span>by Constantin Ottner</span></a>'
         html, found = re.subn(r'(<a class="(?:logo|brand)".*?</a>)', lambda m: m[1] + by, html, count=1, flags=re.S)
         assert found, f'{name}: no logo found'
-        html = html.replace('Concept designed by Constantin Ottner', 'Concept designed by <a href="/">Constantin Ottner</a>')
         html = html.replace('<div id="menu" hidden>', '<div id="menu" hidden><a href="/">All projects</a>')
         html = html.replace('<a id="cta" href="#">', '<a id="cta" href="#" target="_blank" rel="noopener">')
         # preview when the link is shared
@@ -53,8 +52,10 @@ for name, picture in PREVIEW.items():
         if hero and 'hero early' not in html:
             html = html.replace('<span>Drawing the plant</span></div>', '<span style="align-self:end;margin-bottom:24vh">Drawing the plant</span>'
                                 f'<div class="hero early" style="color:var(--ink);font-weight:400" aria-hidden="true">{hero[1].strip()}</div></div>', 1)
+    # the projects are no longer called concepts (Constantin, 26 December 2026)
+    html = html.replace('Concept designed by', 'Designed by').replace('Designed by Constantin Ottner', 'Designed by <a href="/">Constantin Ottner</a>')
     if '/imprint/' not in html:
-        html = html.replace('Concept designed by <a href="/">Constantin Ottner</a>', 'Concept designed by <a href="/">Constantin Ottner</a> · <a href="/imprint/">Imprint &amp; privacy</a>', 1)
+        html = html.replace('Designed by <a href="/">Constantin Ottner</a>', 'Designed by <a href="/">Constantin Ottner</a> · <a href="/imprint/">Imprint &amp; privacy</a>', 1)
     page.write_text(html, encoding='utf-8')
     print('connected', name)
 
