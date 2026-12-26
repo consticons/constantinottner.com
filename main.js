@@ -1,7 +1,6 @@
 import { windtunnel } from './scenes/windtunnel.js?v=45638e84';
 import { livesky } from './scenes/livesky.js?v=06b741a9';
 import { redline } from './scenes/redline.js?v=48f72bd0';
-import { postflight } from './scenes/postflight.js?v=efe64231';
 
 // Project list: hovering or focusing a project shows its picture and moves the dot.
 const list = document.querySelector('#projects');
@@ -54,7 +53,7 @@ document.fonts.ready.then(moveDot);
 
 // The pictures on the right. Each scene gets its canvas and returns a function that draws one moment.
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
-const scenes = Object.entries({ windtunnel, livesky, redline, postflight }).map(([id, make]) => ({ id, make, canvas: document.querySelector(`.stage canvas[data-for=${id}]`), draw: null, start: 0, shown: '' }));
+const scenes = Object.entries({ windtunnel, livesky, redline }).map(([id, make]) => ({ id, make, canvas: document.querySelector(`.stage canvas[data-for=${id}]`), draw: null, start: 0, shown: '' }));
 let raf = 0;
 
 function frame(now) {
@@ -82,7 +81,7 @@ addEventListener('pointermove', (e) => { hand.at = { x: e.clientX, y: e.clientY 
 for (const e of ['pointerup', 'pointercancel']) addEventListener(e, (p) => { if (p.pointerType !== 'mouse') mouse = null; });
 document.documentElement.addEventListener('pointerleave', () => { mouse = null; });
 
-// Turning (Redline, Postflight) and zooming (Redline): what the hand did since the last moment.
+// Turning and zooming (Redline): what the hand did since the last moment.
 const hand = { dx: 0, dy: 0, wheel: 0, down: false, at: null }, fingers = new Map();
 const spread = () => { const [a, b] = [...fingers.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
 for (const grip of document.querySelectorAll('.stage canvas.grip')) {
@@ -113,7 +112,7 @@ scenes.forEach(load);
 // The project pages load faster when their files are already here: fetch them quietly once everything else is done.
 addEventListener('load', () => setTimeout(async () => {
   if (navigator.connection?.saveData) return;
-  for (const page of ['/flowsimetric/', '/redline/', '/postflight/']) {
+  for (const page of ['/flowsimetric/', '/redline/']) {
     // no-cache asks the server whether the page is still the same, so that an update shows at once and not after 10 minutes
     const html = await fetch(page, { cache: 'no-cache' }).then((r) => (r.ok ? r.text() : '')).catch(() => ''), files = [...html.matchAll(/(?:href|src)="(?:\.\/)?((?:assets\/)?[\w.-]+\.(?:js|css|jpg))"/g)].map((q) => page + q[1]).filter((f) => !/og\.jpg/.test(f));
     for (const f of new Set(files)) document.head.append(Object.assign(document.createElement('link'), { rel: 'prefetch', href: f, ...(f.endsWith('.js') ? { crossOrigin: 'anonymous' } : {}) }));

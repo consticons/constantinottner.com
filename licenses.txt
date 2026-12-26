@@ -7,10 +7,9 @@ Saira SemiCondensed (Flowsimetric): Copyright 2016 The Saira Project Authors (om
 Sometype Mono (Flowsimetric): Copyright 2018 The Sometype Mono Project Authors (https://github.com/googlefonts/sometype-mono)
 Mona Sans (Redline): Copyright 2022 The Mona Sans Project Authors (https://github.com/github/mona-sans), with Reserved Font Name "Mona"
 B612 (Redline): Copyright 2012 The B612 Project Authors (https://github.com/polarsys/b612)
-Barlow, Barlow Condensed (Postflight): Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)
 
 LIBRARIES, under the MIT License (full text below)
-three.js (Redline, Postflight): Copyright 2010-2026 Three.js Authors (https://threejs.org)
+three.js (Redline): Copyright 2010-2026 Three.js Authors (https://threejs.org)
 
 DATA (LiveSky picture on the homepage)
 Flight routes: OpenFlights (https://openflights.org/data.php), Open Database License 1.0 (https://opendatacommons.org/licenses/odbl/1-0/)
