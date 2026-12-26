@@ -8,7 +8,6 @@ Static site, served by GitHub Pages. No build step: what is in this folder is wh
 | `scenes/` | the animations on the right of the homepage |
 | `flowsimetric/` | constantinottner.com/flowsimetric/, the wind tunnel (one HTML file) |
 | `redline/` | constantinottner.com/redline/ |
-| `postflight/` | constantinottner.com/postflight/ |
 | `imprint/` | constantinottner.com/imprint/, imprint and privacy. Update it when a page starts to use a new service or to store data |
 | `site.css` | shared by all pages: smooth change between pages, link back to the homepage |
 
@@ -16,8 +15,8 @@ LiveSky links to the Chrome Web Store.
 
 ## Changing the homepage animations
 
-Every animation is one file: `scenes/windtunnel.js`, `scenes/livesky.js`, `scenes/redline.js`, `scenes/postflight.js`. The values to play with (speed, length of the streams, size of the rings, height and number of towers) are at the top of the file under "the knobs".
-Each scene is called with the time, the seconds since it was opened, and the mouse position on the picture (or `null`). In Flowsimetric (`windtunnel.js`) the mouse holds a round body that nobody sees and the air flows around it (it only appears with the mouse), LiveSky moves its frame with it, Redline turns and zooms, Postflight turns and lifts its blocks.
+Every animation is one file: `scenes/windtunnel.js`, `scenes/livesky.js`, `scenes/redline.js`. The values to play with (speed, length of the streams, size of the rings, height and number of towers) are at the top of the file under "the knobs".
+Each scene is called with the time, the seconds since it was opened, and the mouse position on the picture (or `null`). In Flowsimetric (`windtunnel.js`) the mouse holds a round body that nobody sees and the air flows around it (it only appears with the mouse), LiveSky moves its frame with it, and Redline turns and zooms.
 `scenes/plant.bin` holds the 3D plant (taken from the Redline page), with the way of the water for every pipe. `scenes/air-formel.bin` holds the solved air around the Formula car, `scenes/cars.js` the shapes of the cars.
 
 ## Browser cache
